@@ -370,6 +370,27 @@
   ];
   const GROUPS = [['التعلّم', 'Learning'], ['المهارات', 'Skills'], ['المسار المهني والهندسي', 'Professional'], ['المتابعة', 'Tracking']];
   const L = (ar, en) => S.ui === 'en' ? en : ar;
+  /* The menu shows 7 hubs; each hub's sections appear as tabs at the top of the page. */
+  const HUBS = [
+    { id: 'home', ic: '🏠', ar: 'الرئيسية', en: 'Home', items: ['home', 'plan'] },
+    { id: 'fast', ic: '🚀', ar: 'المسار السريع', en: 'Fast Track', items: ['fast'] },
+    { id: 'learn', ic: '📚', ar: 'تعلّم', en: 'Learn', items: ['levels', 'vocab', 'grammar', 'reading'] },
+    { id: 'speak', ic: '🎧', ar: 'اسمع واتكلم', en: 'Listen & Speak', items: ['podcast', 'listening', 'pron', 'blocks', 'diary', 'video'] },
+    { id: 'work', ic: '🔧', ar: 'إنجليزي الشغل', en: 'Work English', items: ['mep', 'business', 'emails', 'writing', 'site', 'interview'] },
+    { id: 'tutor', ic: '🤖', ar: 'المدرس والمترجم', en: 'Tutor & Translator', items: ['tutor', 'translate'] },
+    { id: 'me', ic: '📈', ar: 'تقدمي', en: 'My Progress', items: ['progress', 'tests', 'settings', 'install'] },
+  ];
+  const HUB_OF = {}; HUBS.forEach(h => h.items.forEach(r => { HUB_OF[r] = h.id; }));
+  const TAB_NAME = { home: ['اليوم', 'Today'], plan: ['خطتي', 'My plan'], levels: ['المستويات', 'Levels'], vocab: ['المفردات', 'Vocabulary'], grammar: ['القواعد', 'Grammar'], reading: ['القراءة', 'Reading'],
+    podcast: ['البودكاست', 'Podcast'], listening: ['الاستماع', 'Listening'], pron: ['النطق', 'Pronunciation'], blocks: ['بلوكات الكلام', 'Speaking blocks'], diary: ['يومياتي', 'Voice diary'], video: ['الفيديو', 'Video'],
+    mep: ['MEP', 'MEP'], business: ['المهنية', 'Business'], emails: ['الإيميلات', 'Emails'], writing: ['الكتابة', 'Writing'], site: ['محاكي الموقع', 'Site simulator'], interview: ['المقابلات', 'Interviews'],
+    tutor: ['المدرس', 'Tutor'], translate: ['المترجم', 'Translator'], progress: ['تقدمي', 'Progress'], tests: ['الاختبارات', 'Tests'], settings: ['الإعدادات', 'Settings'], install: ['التثبيت', 'Install'] };
+  const hubLast = {};   // last section opened in each hub, so the hub link returns there
+  const hubHref = h => '#' + (hubLast[h.id] || h.items[0]);
+  function markNav() {
+    const hubId = HUB_OF[current];
+    $$('[data-hub]').forEach(a => { a.classList.toggle('on', a.dataset.hub === hubId); const hb = HUBS.find(x => x.id === a.dataset.hub); if (hb) a.setAttribute('href', hubHref(hb)); });
+  }
 
   /* ------------------------------------------------------------
      Helpers: toast, modal, XP, streak, mistakes, skills
@@ -474,13 +495,11 @@
     try { if (window.SiteSpeakNative && window.SiteSpeakNative.setTheme) window.SiteSpeakNative.setTheme(S.theme); } catch (e) { }
     $('#themeBtn').textContent = S.theme === 'dark' ? '☀️' : '🌙';
     let h = `<div class="logo">${ICON_SVG(36)}<div><span class="en"><span style="color:var(--brand)">Site</span><span style="color:var(--warn)">Speak</span></span><div class="small muted" style="font-weight:500">${L('مدرسك الشخصي للإنجليزية', 'Your personal English tutor')}</div></div></div><nav class="nav">`;
-    GROUPS.forEach((g, gi) => {
-      h += `<div class="nav-group">${L(g[0], g[1])}</div>`;
-      ROUTES.filter(r => r[4] === gi).forEach(r => { h += `<a href="#${r[0]}" data-r="${r[0]}"><span class="ic">${r[1]}</span><span>${L(r[2], r[3])}</span></a>`; });
-    });
+    HUBS.forEach(hb => { h += `<a href="${hubHref(hb)}" data-hub="${hb.id}"><span class="ic">${hb.ic}</span><span>${L(hb.ar, hb.en)}</span></a>`; });
     $('#side').innerHTML = h + '</nav>';
-    $('#bottomNav').innerHTML = [['home', '🏠', 'الرئيسية', 'Home'], ['fast', '🚀', 'السريع', 'Fast'], ['tutor', '🤖', 'المدرس', 'Tutor'], ['vocab', '📚', 'كلمات', 'Words'], ['progress', '📈', 'تقدمي', 'Progress']]
-      .map(r => `<a href="#${r[0]}" data-r="${r[0]}"><span class="ic">${r[1]}</span>${L(r[2], r[3])}</a>`).join('');
+    $('#bottomNav').innerHTML = [['home', 'الرئيسية', 'Home'], ['fast', 'السريع', 'Fast'], ['speak', 'اسمع واتكلم', 'Listen'], ['work', 'الشغل', 'Work'], ['me', 'تقدمي', 'Progress']]
+      .map(([id, ar, en]) => { const hb = HUBS.find(x => x.id === id); return `<a href="${hubHref(hb)}" data-hub="${id}"><span class="ic">${hb.ic}</span>${L(ar, en)}</a>`; }).join('');
+    markNav();
     renderChips();
   }
   function renderChips() {
@@ -505,6 +524,14 @@
     const id = (location.hash || '#home').slice(1);
     current = views[id] ? id : 'home';
     $$('[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === current));
+    const hub = HUBS.find(x => x.id === HUB_OF[current]);
+    if (hub) hubLast[hub.id] = current;
+    markNav();
+    let ht = $('#hubTabs');
+    if (!ht) { ht = document.createElement('div'); ht.id = 'hubTabs'; ht.className = 'hubtabs'; $('#view').before(ht); }
+    ht.innerHTML = hub && hub.items.length > 1 ? hub.items.map(r => `<a href="#${r}" class="${r === current ? 'on' : ''}">${L(TAB_NAME[r][0], TAB_NAME[r][1])}</a>`).join('') : '';
+    ht.style.display = ht.innerHTML ? '' : 'none';
+    const onTab = ht.querySelector('a.on'); if (onTab && onTab.scrollIntoView) onTab.scrollIntoView({ block: 'nearest', inline: 'center' });
     const r = ROUTES.find(x => x[0] === current);
     $('#pageTitle').textContent = r[1] + ' ' + L(r[2], r[3]);
     closeDrawer();
