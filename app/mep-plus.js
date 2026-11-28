@@ -99,7 +99,10 @@
   const added = [];
   SETS.forEach(s => {
     if (C.VOCAB_SETS.some(x => x.id === s.id)) return;
-    const words = s.words.map(w => ({ en: w[0], ar: w[1], def: w[2], ex: w[3], syn: '', ant: '', set: s.id, level: s.level }));
+    // skip terms another set already teaches (e.g. WIR, O&M manual), so quizzes and reviews don't repeat them
+    const known = new Set(C.VOCAB_SETS.flatMap(x => x.words.map(w => w.en.toLowerCase())));
+    const words = s.words.filter(w => !known.has(w[0].toLowerCase()))
+      .map(w => ({ en: w[0], ar: w[1], def: w[2], ex: w[3], syn: '', ant: '', set: s.id, level: s.level }));
     s.words.forEach(w => { if (!PA[w[0]]) PA[w[0]] = w[4]; if (!EX[w[0]]) EX[w[0]] = w[5]; });
     C.VOCAB_SETS.push({ id: s.id, title: s.title, ar: s.ar, level: s.level, words });
     if (Array.isArray(C.ALL_WORDS)) C.ALL_WORDS.push(...words);
