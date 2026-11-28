@@ -225,25 +225,57 @@
      AI (Claude via the platform) — no keys in the page
      ------------------------------------------------------------ */
   const AI = {
-    s: null, state: 'checking',
+    s: null, state: 'checking', remote: false, configured: false,
+    url: 'https://facnuatcsjtqhglvofru.supabase.co/functions/v1/ai',
     async init() {
-      if (!(window.claude && window.claude.use)) { this.state = 'off'; return; }
+      if (!(window.claude && window.claude.use)) {
+        this.remote = true;
+        // ask the AI server whether the tutor is switched on (its Claude key is set); no usage is counted
+        try { const r = await fetch(this.url, { headers: { apikey: SYNC.key }, cache: 'no-store' }); this.configured = r.ok && !!(await r.json()).configured; } catch (e) { this.configured = false; }
+        this.state = this.configured ? 'on' : 'soon'; return;
+      }
       try { this.s = await window.claude.use('sample'); this.state = this.s ? 'on' : 'off'; } catch (e) { this.state = 'off'; }
     },
-    ok() { return !!this.s; },
+    // outside Claude the tutor works once this device has a sync code (Settings → Sync)
+    ok() { return !!this.s || (this.remote && this.configured && !!SYNC.code); },
+    needsCode() { return this.remote && this.configured && !SYNC.code; },
+    soon() { return this.remote && !this.configured; },
     errText(e) {
       const c = e && e.code;
       if (c === 'not_granted') return 'لم يتم السماح للمنصة باستخدام الذكاء الاصطناعي. اسمح بذلك عند ظهور طلب الإذن.';
-      if (c === 'rate_limited') return 'تم الوصول للحد المؤقت للاستخدام. حاول بعد دقيقة.';
+      if (c === 'rate_limited') return 'وصلت للحد اليومي لاستخدام المدرس. يرجع بكرة إن شاء الله.';
+      if (c === 'no_code') return 'المدرس محتاج كود مزامنة — اعمله من الإعدادات ← المزامنة بين أجهزتك.';
+      if (c === 'not_configured') return 'المدرس لسه مش متفعّل على السيرفر (مفتاح Claude API مش متضاف).';
+      if (c === 'offline') return 'مفيش اتصال بالإنترنت — المدرس محتاج نت.';
       return 'تعذر الاتصال بالذكاء الاصطناعي الآن. حاول مرة أخرى.' + (e && e.message ? ' (' + e.message + ')' : '');
     },
+    async post(mode, messages, signal) {
+      let r;
+      try {
+        r = await fetch(this.url, { method: 'POST', signal, headers: { apikey: SYNC.key, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: SYNC.code, mode, messages }) });
+      } catch (e) { if (e && e.name === 'AbortError') throw e; const er = new Error('offline'); er.code = 'offline'; throw er; }
+      if (!r.ok) { let c = 'upstream'; try { c = (await r.json()).error || c; } catch (e) { } const er = new Error(c); er.code = c; throw er; }
+      return r;
+    },
+    toMessages(input) { return Array.isArray(input) ? input.map(m => ({ role: m.role, content: String(m.content) })) : [{ role: 'user', content: String(input) }]; },
     async text(input, onText, signal) {
-      const r = await this.s(input, { onText, signal, cache: false });
-      return r.text;
+      if (this.s) { const r = await this.s(input, { onText, signal, cache: false }); return r.text; }
+      const r = await this.post('text', this.toMessages(input), signal);
+      const reader = r.body.getReader(), dec = new TextDecoder(); let acc = '';
+      for (;;) {
+        const { value, done } = await reader.read(); if (done) break;
+        acc += dec.decode(value, { stream: true }); onText && onText({ text: acc });
+      }
+      return acc;
     },
     async json(prompt) {
-      const r = await this.s.json(prompt, { cache: false });
-      return typeof r === 'string' ? JSON.parse(r) : r;
+      if (this.s) { const r = await this.s.json(prompt, { cache: false }); return typeof r === 'string' ? JSON.parse(r) : r; }
+      const r = await this.post('json', this.toMessages(prompt + '\n\nReply with the JSON only, no extra text.'));
+      const t = String((await r.json()).text || '');
+      const a = t.search(/[{[]/), z = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+      if (a < 0 || z < a) throw new Error('bad json');
+      return JSON.parse(t.slice(a, z + 1));
     }
   };
 
@@ -422,7 +454,7 @@
   const EXA = window.EX_AR || {};
   const exa = w => EXA[w.en] ? `<div class="exar" dir="rtl">↩︎ ${esc(EXA[w.en])}</div>` : '';
   const pa = (en, big) => { if (S.showPA === false) return ''; const t = paText(en); return t ? `<div class="pa${big ? ' big' : ''}" dir="rtl">🗣️ ${esc(t)}</div>` : ''; };
-  const aiNote = () => AI.ok() ? '' : `<div class="note">🤖 ${AI.state === 'checking' ? 'جارٍ الاتصال بالذكاء الاصطناعي…' : 'ميزات الذكاء الاصطناعي تعمل عند فتح المنصة من رابطها على Claude بعد السماح لها. باقي الأقسام تعمل بالكامل بدونه.'}</div>`;
+  const aiNote = () => AI.ok() ? '' : `<div class="note">🤖 ${AI.state === 'checking' ? 'جارٍ الاتصال بالذكاء الاصطناعي…' : (AI.soon() ? '⏳ المدرس الذكي (المحادثة والتصحيح بالذكاء الاصطناعي) هيتفعّل قريب إن شاء الله.' : AI.needsCode() ? '🔑 المدرس الذكي (المحادثة والتصحيح) بيشتغل بكود المزامنة: اعمله مرة واحدة من ⚙️ الإعدادات ← 🔄 المزامنة بين أجهزتك.' : 'الذكاء الاصطناعي غير متاح الآن.') + ' باقي الأقسام تعمل بالكامل بدونه.'}</div>`;
   const level = () => S.level || 'A1';
 
   /* ------------------------------------------------------------
@@ -574,7 +606,7 @@
       return a;
     };
     async function turn() {
-      if (!AI.ok()) { bubble('assistant', 'AI is not available here. ' + 'افتح المنصة من رابطها على Claude لتفعيل المدرس.'); return; }
+      if (!AI.ok()) { bubble('assistant', AI.soon() ? 'المدرس الذكي هيتفعّل قريب إن شاء الله ⏳' : AI.needsCode() ? 'المدرس محتاج كود مزامنة — اعمله من ⚙️ الإعدادات ← 🔄 المزامنة بين أجهزتك، وارجع هنا.' : 'AI is not available right now.'); return; }
       busy = true; $('#cSend', el).disabled = true;
       const d = bubble('assistant', '…'); d.classList.add('typing');
       ctrl = new AbortController();
@@ -912,7 +944,7 @@ Include at most 6 mistakes and 4 better_phrases. Be honest but encouraging. Arab
       const ar = hasAr(text); const dict = dictLookup(text);
       const dictHTML = dict.length ? `<div class="sep"></div><h3>📚 ${L('من قاموس المنصة', 'From the platform dictionary')}</h3>${dict.map(w => `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b class="en">${esc(w.en)}</b> ${say(w.en)} — <b>${esc(w.ar)}</b>${pa(w.en)}<div class="en small muted">${esc(w.ex)}</div>${exa(w)}</div>`).join('')}` : '';
       if (!AI.ok()) {
-        out.innerHTML = dict.length ? dictHTML : `<div class="note">${L('ترجمة الجمل تحتاج الذكاء الاصطناعي — افتح المنصة من رابطها على Claude. القاموس الداخلي يترجم مصطلحات المنصة فقط.', 'Sentence translation needs AI (open via the Claude link).')}</div>`;
+        out.innerHTML = dict.length ? dictHTML : `<div class="note">${L('ترجمة الجمل تحتاج الذكاء الاصطناعي — اعمل كود مزامنة من الإعدادات لتفعيله. القاموس الداخلي يترجم مصطلحات المنصة فقط.', 'Sentence translation needs AI (open via the Claude link).')}</div>`;
         return;
       }
       out.innerHTML = `<p class="muted">⏳ ${L('جارٍ الترجمة…', 'Translating…')}</p>`; $('#trGo', v).disabled = true;
@@ -2299,7 +2331,7 @@ DATA: ${JSON.stringify({ week: { minutes: w.mins, activeDays: w.active, tasks: w
         <tr><td>${L('حفظ التقدم في السحابة (خاص بك)', 'Cloud progress (private)')}</td><td>${{ on: '✅ ' + L('مفعّل', 'On'), off: '⚠️ ' + L('غير متاح — الحفظ على هذا الجهاز فقط', 'Unavailable — this device only'), connecting: '⏳', slow: '⚠️ ' + L('بطيء — سيُعاد المحاولة', 'Slow'), signin: '🔗 ' + L('غير مربوط — اربط جهازك من بطاقة المزامنة بالأعلى', 'Not linked — use the sync card above') }[Store.cloud]}</td></tr>
         <tr><td>${L('المزامنة بين الموبايل واللابتوب', 'Sync between phone & laptop')}</td><td>${Store.ref ? '✅ ' + L('مباشرة — التقدم يظهر على الجهاز الآخر خلال ثوانٍ', 'Live') : '⚠️ ' + L('اربط أجهزتك بكود المزامنة من البطاقة بالأعلى', 'Link your devices with a sync code (card above)')}</td></tr>
         <tr><td>${L('ملخص التقدم اليومي لـ Claude', 'Daily progress summary for Claude')}</td><td>${Store.sumRef ? '✅ ' + L('يُحدّث تلقائياً — اسأل Claude في أي محادثة عن تقدمك', 'Auto-updated — ask Claude about your progress') : '⚠️ ' + L('يعمل عند فتح المنصة من رابطها على Claude', 'Works when opened from the Claude link')}</td></tr>
-        <tr><td>${L('الذكاء الاصطناعي (Claude)', 'AI (Claude)')}</td><td>${AI.ok() ? '✅' : '⚠️ ' + L('غير متاح هنا', 'Unavailable here')}</td></tr>
+        <tr><td>${L('المدرس الذكي (Claude)', 'AI tutor (Claude)')}</td><td>${AI.ok() ? '✅ ' + L('مفعّل', 'On') : AI.soon() ? '⏳ ' + L('قريبًا', 'Coming soon') : AI.needsCode() ? '🔑 ' + L('اعمل كود مزامنة من البطاقة بالأعلى لتفعيله', 'Create a sync code above to turn it on') : '⚠️ ' + L('غير متاح', 'Unavailable')}</td></tr>
         <tr><td>${L('تحويل النص لصوت', 'Text-to-speech')}</td><td>${TTS.ok ? '✅ ' + L('من المتصفح', 'Browser') : '❌'}</td></tr>
         <tr><td>${L('تحويل الصوت لنص', 'Speech-to-text')}</td><td>${NATIVE ? '✅ ' + L('ميكروفون تطبيق SiteSpeak', 'SiteSpeak app microphone') : STT.Rec && !STT.blocked ? '🟡 ' + L('قد يعمل حسب أذونات المتصفح', 'May work, depends on permissions') : '⚠️ ' + L('استخدم الإملاء الصوتي في لوحة المفاتيح', 'Use keyboard dictation')}</td></tr></table>
         <div class="row" style="margin-top:12px"><button class="btn sec sm" id="sexp">📋 ${L('انسخ نسخة احتياطية', 'Copy backup')}</button><button class="btn sec sm" id="simp">📥 ${L('استرجع من نسخة', 'Restore backup')}</button><button class="btn danger sm" id="sreset">🗑️ ${L('ابدأ من جديد', 'Reset all')}</button></div></div>`;
@@ -2422,7 +2454,7 @@ DATA: ${JSON.stringify({ week: { minutes: w.mins, activeDays: w.active, tasks: w
       <div class="card"><div class="row between"><h3>📌 ${L('جملي من الشغل', 'My work sentences')}</h3><span class="pill">${f.my.length}</span></div>
         <p class="small muted">${L('اكتب بالعربي أي جملة تحتاج تقولها في شغلك (اجتماع، موقع، إيميل). المدرس يحولها لإنجليزي طبيعي، وتدخل جلساتك القادمة أولاً — هكذا تتعلم بالضبط ما تحتاجه.', 'Write any sentence you need at work in Arabic; the tutor turns it into natural English and it enters your next sprints first.')}</p>
         <textarea id="fMyIn" placeholder="${L('مثال: محتاج أعرف متى هيوصل الدكت للموقع؟ | المقاول ما التزمش بالبرنامج الزمني', 'e.g. I need to know when the duct will arrive')}"></textarea>
-        <div class="row" style="margin-top:8px"><button class="btn sm" id="fMyAdd" ${AI.ok() ? '' : 'disabled'}>✨ ${L('حوّلها لإنجليزي وأضفها', 'Convert & add')}</button>${AI.ok() ? '' : `<span class="small muted">${L('تحتاج الذكاء الاصطناعي — افتح المنصة من رابطها على Claude', 'Needs AI — open via the Claude link')}</span>`}</div>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="fMyAdd" ${AI.ok() ? '' : 'disabled'}>✨ ${L('حوّلها لإنجليزي وأضفها', 'Convert & add')}</button>${AI.ok() ? '' : `<span class="small muted">${L('تحتاج الذكاء الاصطناعي — اعمل كود مزامنة من الإعدادات', 'Needs AI — open via the Claude link')}</span>`}</div>
         <div id="fMyList" style="margin-top:10px">${f.my.slice(0, 30).map(c => `<div class="fast-my"><div><div class="en"><b>${esc(c.en)}</b> ${say(c.en)}</div><div class="small muted">${esc(c.ar)}${c.hint ? ' · <span class="en">' + esc(c.hint) + '</span>' : ''}</div></div><button class="iconbtn" data-del="${esc(c.id)}" title="${L('حذف', 'Delete')}">✕</button></div>`).join('')}</div></div>`;
     $('#fGo', v).onclick = () => runSprint(v);
     $('#fSize', v).onchange = e => { fs().size = e.target.value; delete dayRec().fastNew; save(); route(); };
@@ -2633,7 +2665,7 @@ ${ans.map((a, k) => `${k + 1}. Arabic: ${a.c.ar}\n   Model: ${a.c.en}\n   Learne
         const evaluate = async () => {
           const got = answers.filter(x => x.a);
           if (!got.length) { box.innerHTML = `<div class="card"><div class="note">${L('لم تكتب إجابات. جرّب غداً أن تجاوب ولو بجملة واحدة — الكلام هو أسرع طريق للطلاقة.', 'No answers. Tomorrow try at least one sentence.')}</div><button class="btn" id="fN" style="margin-top:10px">${L('إنهاء الجلسة', 'Finish')}</button></div>`; $('#fN', box).onclick = next; return; }
-          if (!AI.ok()) { box.innerHTML = `<div class="card"><div class="note">${L('الذكاء الاصطناعي غير متاح هنا لتقييم كلامك. افتح المنصة من رابطها على Claude.', 'AI unavailable here to review your answers.')}</div>${got.map(x => `<p class="en"><b>${esc(x.q)}</b><br>${esc(x.a)}</p>`).join('')}<button class="btn" id="fN">${L('إنهاء الجلسة', 'Finish')}</button></div>`; $('#fN', box).onclick = next; S.stats.conversations++; return; }
+          if (!AI.ok()) { box.innerHTML = `<div class="card"><div class="note">${L('الذكاء الاصطناعي غير متاح لتقييم كلامك — اعمل كود مزامنة من الإعدادات لتفعيله.', 'AI unavailable here to review your answers.')}</div>${got.map(x => `<p class="en"><b>${esc(x.q)}</b><br>${esc(x.a)}</p>`).join('')}<button class="btn" id="fN">${L('إنهاء الجلسة', 'Finish')}</button></div>`; $('#fN', box).onclick = next; S.stats.conversations++; return; }
           box.innerHTML = `<div class="card"><p>⏳ ${L('المدرس يحلل كلامك ويجهز نسخة أفضل…', 'Analysing your answers…')}</p></div>`;
           try {
             const r = await AI.json(`You are a supportive expert English coach for an Arabic-speaking mechanical/MEP engineer working in Riyadh. Current CEFR: ${level()}. He answered speaking questions (typed or dictated — do not judge pronunciation or punctuation from dictation).
