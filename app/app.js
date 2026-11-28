@@ -717,6 +717,27 @@ Include at most 6 mistakes and 4 better_phrases. Be honest but encouraging. Arab
      ============================================================ */
 
   /* ---------- Home ---------- */
+  /* Home: today's podcast episode + this week's voice-diary topic */
+  function homeExtras() {
+    const eps = (window.PODCAST || {}).episodes || []; const rec = S.podcast || {};
+    const ep = eps.find(e => !(rec[e.id] || {}).done && (rec[e.id] || {}).line) || eps.find(e => !(rec[e.id] || {}).done);
+    const heard = eps.filter(e => (rec[e.id] || {}).done).length;
+    const topic = DIARY_PROMPTS[weekNo() % DIARY_PROMPTS.length];
+    setTimeout(async () => {
+      const el = document.getElementById('homeDiary'); if (!el) return;
+      try { const list = await DIARY.all(); const last = list[0]; const dd = last ? dayDiff(last.day, today()) : null;
+        el.textContent = !last ? L('لسه مسجّلتش — سجّل أول تسجيل النهارده', 'No recordings yet — record your first today') : dd === 0 ? '✅ ' + L('سجّلت النهارده', 'You recorded today') : dd < 7 ? '✅ ' + L('آخر تسجيل من', 'Last recording') + ' ' + dd + ' ' + L('يوم', 'days ago') : '⏰ ' + L('عدّى', 'It has been') + ' ' + dd + ' ' + L('يوم — وقت تسجيل جديد', 'days — time for a new one');
+      } catch (e) { el.textContent = ''; }
+    }, 0);
+    return `<div class="grid g2" style="margin-top:16px">
+      <div class="card" style="margin:0"><div class="small muted">🎙️ ${ep ? L('حلقة اليوم', "Today's episode") : L('البودكاست', 'Podcast')} · ${heard}/${eps.length} ${L('حلقة', 'episodes')}</div>
+        ${ep ? `<b class="en" style="display:block;margin-top:4px">${esc(ep.title)}</b><div class="small">${esc(ep.ar)} · ${ep.level}</div>
+        <button class="btn sm" style="margin-top:10px" data-pod="${ep.id}">${(rec[ep.id] || {}).line ? '⏯️ ' + L('كمّل الحلقة', 'Continue') : '▶️ ' + L('اسمع الحلقة', 'Listen')}</button>`
+        : `<div style="margin-top:4px">🎉 ${L('سمعت كل الحلقات! اسمعها تاني بوضع «استماع فقط».', 'You heard every episode! Replay them in listening-only mode.')}</div><button class="btn sm sec" style="margin-top:10px" data-go="podcast">${L('افتح البودكاست', 'Open podcast')}</button>`}</div>
+      <div class="card" style="margin:0"><div class="small muted">📼 ${L('يومياتي الصوتية — موضوع الأسبوع', 'Voice diary — this week')}</div>
+        <div class="en" style="margin-top:4px;font-weight:600">${esc(topic.en)}</div><div class="small" id="homeDiary"></div>
+        <button class="btn sm sec" style="margin-top:10px" data-go="diary">⏺️ ${L('سجّل دقيقة', 'Record a minute')}</button></div></div>`;
+  }
   views.home = v => {
     const d = dayRec(); const plan = planTasks(); const done = plan.filter(t => d.tasks[t.k]).length;
     const learned = Object.values(S.srs).filter(x => x.box >= 2).length;
@@ -732,6 +753,7 @@ Include at most 6 mistakes and 4 better_phrases. Be honest but encouraging. Arab
       ${(() => { const day = Math.floor(Date.now() / 864e5); const g = VID_SUGG.find(x => x.k === (S.goal === 'daily' ? 'daily' : 'mep')); const q = g.qs[day % g.qs.length]; return `<div class="card"><div class="row between"><div><div class="small muted">🎬 ${L('فيديو اليوم المقترح', 'Suggested video today')}</div><b class="en">${esc(q)}</b><div class="small muted">${L('شاهده ثم حوّله لدرس: نص مزدوج، مفردات، اختبار، Shadowing', 'Watch it, then turn it into a lesson')}</div></div><div class="row" style="gap:6px"><a class="btn sm sec" href="${ytSearch(q)}" target="_blank" rel="noopener">▶️ YouTube</a><button class="btn sm" data-go="video">🎓 ${L('حوّله لدرس', 'Make lesson')}</button><button class="btn sm sec" data-go="blocks">📦 ${L('بلوكات الكلام', 'Blocks')}</button></div></div></div>`; })()}
       ${S.hideInstall ? '' : `<div class="card install-banner"><div class="install-icon sm">${ICON_SVG(48)}</div><div style="flex:1"><b>${L('ثبّت SiteSpeak على موبايلك', 'Install SiteSpeak on your phone')}</b><div class="small muted">${L('أيقونة على الشاشة الرئيسية وفتح بضغطة واحدة', 'Home-screen icon, one-tap launch')}</div></div><button class="btn sm" data-go="install">📲 ${L('ثبّت', 'Install')}</button><button class="iconbtn" id="hideInst" aria-label="close">✕</button></div>`}
       ${aiNote()}
+      ${homeExtras()}
       <div class="grid g4" style="margin:16px 0">
         <div class="stat"><div class="v">${S.level || '—'}</div><div class="l">${L('المستوى CEFR', 'CEFR level')}</div></div>
         <div class="stat"><div class="v">🔥 ${liveStreak()}</div><div class="l">${L('أيام متتالية', 'Day streak')}</div></div>
@@ -795,7 +817,8 @@ Include at most 6 mistakes and 4 better_phrases. Be honest but encouraging. Arab
       { k: 'vocab', icon: '📚', label: L('مفردات جديدة ومراجعة', 'Vocabulary'), min: Math.round(10 * k), route: 'vocab' },
       { k: 'grammar', icon: '✍️', label: L('قواعد: ', 'Grammar: ') + nextGrammar().title, min: Math.round(10 * k), route: 'grammar' },
       { k: 'listening', icon: '🎧', label: L('استماع وإملاء', 'Listening & dictation'), min: Math.round(10 * k), route: 'listening' },
-      { k: 'speaking', icon: '🗣️', label: L('محادثة مع المدرس', 'Speaking with the tutor'), min: Math.round(10 * k), route: 'tutor' },
+      AI.ok() ? { k: 'speaking', icon: '🗣️', label: L('محادثة مع المدرس', 'Speaking with the tutor'), min: Math.round(10 * k), route: 'tutor' }
+        : { k: 'speaking', icon: '🗣️', label: L('تكلّم: 5 جمل Shadowing أو تسجيل صوتي', 'Speak: 5 shadowing lines or a voice note'), min: Math.round(10 * k), route: 'pron' },
       { k: 'review', icon: '🔁', label: L('مراجعة الأخطاء', 'Review'), min: Math.round(5 * k), route: 'home' }
     ];
     if (S.mepExtra) t.push({ k: 'mep', icon: '🔧', label: L('تدريب مهني وهندسي (اختياري)', 'Professional / MEP (optional)'), min: 15, route: 'mep' });
@@ -1301,6 +1324,7 @@ Return ONLY JSON: {"items":[{"q":"sentence with ___","options":["a","b","c"],"an
       $$('[data-slow]', out).forEach(b => b.onclick = e => { e.stopPropagation(); TTS.speak(b.dataset.slow, { rate: 0.6 }); });
       setSkill('pronunciation', acc); if (attempts === 1) addXP(4);
       trackWords(ops); save();
+      if (acc >= 60) { const dr = dayRec(); dr.spk = (dr.spk || 0) + 1; if (dr.spk >= 5) doneTask('speaking'); }
       if (acc < 90) addMistake({ src: opt.src || 'pronunciation', wrong: said, right: target, ar: 'نطق: ' + wrong.map(o => o.w).join('، ') });
       if (wrong.length && AI.ok()) aiFeedback(said, wrong);
       opt.onResult && opt.onResult(acc, best, attempts);
@@ -1342,6 +1366,7 @@ Max 4 issues, short and practical.`);
         <b class="en" style="display:block;margin-top:4px">${esc(ep.title)}</b><div>${esc(ep.ar)}</div>
         <div class="small muted en">🎧 Sarah & ${esc(ep.guest)}</div></button>`; }).join('')}</div>`;
     $$('[data-ep]', v).forEach(b => b.onclick = () => podEpisode(v, P.episodes.find(e => e.id === b.dataset.ep)));
+    if (POD.open) { const ep = P.episodes.find(e => e.id === POD.open); POD.open = null; if (ep) podEpisode(v, ep); }
   };
   function podEpisode(v, ep) {
     POD.stop(); POD.ep = ep; const rec = podRec(ep.id); POD.i = rec.done ? 0 : Math.min(rec.line || 0, ep.lines.length - 1);
@@ -1493,6 +1518,7 @@ Max 4 issues, short and practical.`);
         const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' });
         await DIARY.add({ id: Date.now(), day: today(), sec, prompt: prompt.en, blob });
         if (!list.some(e => e.day === today())) addXP(15); else save();
+        doneTask('speaking');
         toast('📼 ' + L('اتحفظ التسجيل', 'Recording saved'));
         if (current === 'diary') route();
       };
@@ -1503,6 +1529,7 @@ Max 4 issues, short and practical.`);
     };
   };
   views.pron = v => {
+    if (planTask === 'speaking' && pronTab === 'pairs') pronTab = 'shadow';
     const tabs = [['pairs', '👂 ' + L('التمييز بين الأصوات', 'Minimal pairs')], ['shadow', '🔁 ' + L('تمارين Shadowing', 'Shadowing')], ['stress', '🎵 ' + L('النبر والإيقاع', 'Stress & rhythm')], ['hard', '🎯 ' + L('كلماتي الصعبة', 'My hard words') + (activeHard().length ? ' (' + activeHard().length + ')' : '')]];
     v.innerHTML = `<div class="note">ℹ️ ${L('صراحةً: المنصة لا تحلل الصوت لتقييم دقة النطق علمياً. تقيس قدرتك على تمييز الأصوات بالسمع، وإذا كان التعرف على الكلام متاحاً في متصفحك، تقارن ما فُهم من كلامك بالجملة المستهدفة.', 'Honest note: no acoustic pronunciation scoring; we test sound discrimination and, if speech recognition is available, compare what was recognised.')}</div>
       <div class="card" style="margin-top:10px;padding:12px"><b>${L('دليل النطق بالحروف العربية', 'Arabic-script guide')}</b>${legend()}</div>
@@ -2826,6 +2853,7 @@ ${got.map((x, k) => `Q${k + 1}: ${x.q}\nA${k + 1}: ${x.a}`).join('\n\n')}`);
      ------------------------------------------------------------ */
   document.addEventListener('click', e => {
     const s = e.target.closest('[data-say]'); if (s) { e.preventDefault(); e.stopPropagation(); TTS.speak(s.dataset.say); return; }
+    const pd = e.target.closest('[data-pod]'); if (pd) { e.preventDefault(); POD.open = pd.dataset.pod; go('podcast'); return; }
     const g = e.target.closest('[data-go]'); if (g && !g.dataset.task) { e.preventDefault(); go(g.dataset.go); return; }
     if (g && g.dataset.task && g.dataset.task !== 'review') { e.preventDefault(); startTask(g.dataset.task); }
     // tapping the menu item of the page you are already on takes you back to that page's start (e.g. the lessons list)
