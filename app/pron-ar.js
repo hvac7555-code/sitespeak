@@ -1,6 +1,6 @@
 /* ============================================================
    Arabic-script pronunciation guide (النطق بالحروف العربية)
-   Legend:  پ = P   ڤ = V   چ = G (جيم مصرية)   ج = J (جيم معطّشة)
+   Legend:  پ = P   ڤ = V   چ = G (جيم غير معطّشة)   ج = J (جيم معطّشة)
             ث = th في think   ذ = th في this   تش = ch   ش = sh
    The stressed syllable is written in the "stress" helper where useful.
    ============================================================ */
@@ -85,4 +85,4 @@ window.PRON_AR_STRESS = {
   'calcuLAtion': 'كالْكْيو-[لِيْ]-شِن', 'coordiNAtion': 'كو-أورْدِ-[نِيْ]-شِن', 'PHOtograph': '[فو]-تَچْراف', 'phoTOgraphy': 'فَ-[تا]-چْرَفي'
 };
 
-window.PRON_AR_LEGEND = [['پ', 'P'], ['ڤ', 'V'], ['چ', 'G (جيم مصرية)'], ['ج', 'J (جيم معطّشة)'], ['ث', 'th (think)'], ['ذ', 'th (this)'], ['تش', 'ch'], ['[ ]', 'المقطع المشدّد']];
+window.PRON_AR_LEGEND = [['پ', 'P'], ['ڤ', 'V'], ['چ', 'G (جيم غير معطّشة)'], ['ج', 'J (جيم معطّشة)'], ['ث', 'th (think)'], ['ذ', 'th (this)'], ['تش', 'ch'], ['[ ]', 'المقطع المشدّد']];

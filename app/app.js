@@ -419,6 +419,16 @@
     { id: 'tutor', ic: '🤖', ar: 'المدرس والمترجم', en: 'Tutor & Translator', items: ['tutor', 'translate'] },
     { id: 'me', ic: '📈', ar: 'تقدمي', en: 'My Progress', items: ['progress', 'tests', 'settings', 'install'] },
   ];
+  const ICON_PATHS = {
+    home: '<path d="M3 19h18"/><path d="M5 19a7 7 0 0 1 14 0"/><path d="M12 12l3-3"/><path d="M12 4v2"/><path d="M18.5 7.5l-1.4 1.4"/><path d="M5.5 7.5l1.4 1.4"/>',
+    fast: '<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h4v-7h4V7"/>',
+    learn: '<path d="M3 6.5c3-1.2 6-1.2 9 .8 3-2 6-2 9-.8V19c-3-1.2-6-1.2-9 .8-3-2-6-2-9-.8z"/><path d="M12 7.3V19.8"/>',
+    speak: '<path d="M3 12h2.5l2-5 3 10 3-14 3 13 2-4H21"/>',
+    work: '<path d="M3 17h18"/><path d="M5 17v-2a7 7 0 0 1 14 0v2"/><path d="M10 8V5.5h4V8"/><path d="M12 5.5V12"/>',
+    tutor: '<path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M12 7.5l.9 1.8 1.8.9-1.8.9-.9 1.8-.9-1.8-1.8-.9 1.8-.9z"/>',
+    me: '<circle cx="5" cy="18" r="1.6"/><circle cx="10" cy="9" r="1.6"/><circle cx="17" cy="12" r="1.6"/><circle cx="19" cy="4.5" r="1.6"/><path d="M6.2 16.6L9 10.4M11.5 9.6l4 1.8M17.6 10.5l1-4.4"/>',
+  };
+  const hubIcon = id => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[id] || ''}</svg>`;
   const HUB_OF = {}; HUBS.forEach(h => h.items.forEach(r => { HUB_OF[r] = h.id; }));
   const TAB_NAME = { home: ['اليوم', 'Today'], plan: ['خطتي', 'My plan'], levels: ['المستويات', 'Levels'], vocab: ['المفردات', 'Vocabulary'], grammar: ['القواعد', 'Grammar'], reading: ['القراءة', 'Reading'],
     podcast: ['البودكاست', 'Podcast'], drive: ['استماع حر', 'Hands-free'], listening: ['الاستماع', 'Listening'], pron: ['النطق', 'Pronunciation'], blocks: ['بلوكات الكلام', 'Speaking blocks'], diary: ['يومياتي', 'Voice diary'], video: ['الفيديو', 'Video'],
@@ -454,7 +464,47 @@
   }
   /* streak as it stands today: a missed day (or more) shows 0 until the learner is active again */
   const liveStreak = () => (S.lastDay && dayDiff(S.lastDay, today()) > 1) ? 0 : (S.streak || 0);
-  function addXP(n) { markActive(); S.xp += n; dayRec().xp += n; checkBadges(); save(); renderChips(); }
+  /* Engineering ranks: points move you up a career ladder */
+  const RANKS = [[0, 'متدرّب', 'Trainee'], [100, 'فني', 'Technician'], [300, 'مهندس مبتدئ', 'Junior engineer'], [700, 'مهندس موقع', 'Site engineer'],
+    [1500, 'مهندس أول', 'Senior engineer'], [3000, 'قائد فريق', 'Team lead'], [5000, 'مدير مشروع', 'Project manager'], [8000, 'خبير', 'Expert'],
+    [12000, 'مستشار', 'Consultant'], [20000, 'مرجع في المجال', 'Authority']];
+  function rankOf(xp) {
+    let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; });
+    const next = RANKS[i + 1];
+    return { i, ar: RANKS[i][1], en: RANKS[i][2], next: next ? next[0] - xp : 0, nextAr: next ? next[1] : '', nextEn: next ? next[2] : '' };
+  }
+  const goalXP = () => S.goalXP || 50;
+  /* A short two- or four-note chime made in the browser (no audio files); can be switched off in Settings */
+  function chime(big) {
+    if (S.sound === false) return;
+    try {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
+      const ac = chime.ac || (chime.ac = new A()); if (ac.state === 'suspended') ac.resume();
+      (big ? [523.25, 659.25, 783.99, 1046.5] : [659.25, 987.77]).forEach((f, i) => {
+        const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.09;
+        o.type = 'sine'; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.12, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+        o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.45);
+      });
+    } catch (e) { }
+  }
+  /* The moment: stars burst out around a rank / goal card, then it closes by itself */
+  function celebrate(kicker, title, sub, small) {
+    const old = document.querySelector('.celebrate'); if (old) old.remove();
+    const el = document.createElement('div'); el.className = 'celebrate'; el.setAttribute('role', 'status');
+    let sp = '';
+    for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, r = 110 + Math.random() * 90; sp += `<i class="spark ${i % 3 ? '' : 'a'}" style="--dx:${Math.round(Math.cos(a) * r)}px;--dy:${Math.round(Math.sin(a) * r)}px;animation-delay:${Math.random() * .15}s"></i>`; }
+    el.innerHTML = sp + `<div class="cel-card"><div class="cel-k">${esc(kicker)}</div><div class="cel-t">${esc(title)}</div><div class="cel-s">${esc(sub)}</div></div>`;
+    const close = () => el.remove(); el.onclick = close; setTimeout(close, small ? 2000 : 2800);
+    document.body.appendChild(el); chime(!small);
+  }
+  function addXP(n) {
+    const r0 = rankOf(S.xp).i, g0 = dayRec().xp;
+    markActive(); S.xp += n; dayRec().xp += n; checkBadges(); save(); renderChips();
+    const r1 = rankOf(S.xp), g1 = dayRec().xp;
+    if (r1.i > r0) celebrate(L('رتبة جديدة', 'New rank'), L(r1.ar, r1.en), L('كل نقطة تُضيء نجمة جديدة في مرصدك', 'Every point lights a new star'));
+    else if (g0 < goalXP() && g1 >= goalXP()) celebrate(L('تحقق هدف اليوم', 'Daily goal reached'), g1 + ' XP', L('حافظتَ على تقدّمك اليوم', 'You kept your progress today'), true);
+  }
   function doneTask(k) { const r = dayRec(); if (!r.tasks[k]) { r.tasks[k] = true; addXP(10); toast('✅ ' + L('تم إنجاز مهمة من خطة اليوم', 'Daily task completed')); } if (planTask && planTask === k) planBar(true); }
   /* Plan bar: when a task is opened from today's plan, a "back to home" bar stays on top;
      after finishing the task it offers Home or the next task. */
@@ -545,10 +595,10 @@
     rb.textContent = '🔁'; rb.classList.toggle('on', repCfg().on);
     rb.title = L('وضع التكرار للحفظ', 'Repeat mode (memorise)');
     let h = `<div class="logo">${ICON_SVG(36)}<div><span class="en"><span style="color:var(--brand)">Site</span><span style="color:var(--warn)">Speak</span></span><div class="small muted" style="font-weight:500">${L('مدرسك الشخصي للإنجليزية', 'Your personal English tutor')}</div></div></div><nav class="nav">`;
-    HUBS.forEach(hb => { h += `<a href="${hubHref(hb)}" data-hub="${hb.id}"><span class="ic">${hb.ic}</span><span>${L(hb.ar, hb.en)}</span></a>`; });
+    HUBS.forEach(hb => { h += `<a href="${hubHref(hb)}" data-hub="${hb.id}"><span class="ic">${hubIcon(hb.id)}</span><span>${L(hb.ar, hb.en)}</span></a>`; });
     $('#side').innerHTML = h + '</nav>';
     $('#bottomNav').innerHTML = [['home', 'الرئيسية', 'Home'], ['fast', 'السريع', 'Fast'], ['speak', 'اسمع واتكلم', 'Listen'], ['work', 'الشغل', 'Work'], ['me', 'تقدمي', 'Progress']]
-      .map(([id, ar, en]) => { const hb = HUBS.find(x => x.id === id); return `<a href="${hubHref(hb)}" data-hub="${id}"><span class="ic">${hb.ic}</span>${L(ar, en)}</a>`; }).join('');
+      .map(([id, ar, en]) => { const hb = HUBS.find(x => x.id === id); return `<a href="${hubHref(hb)}" data-hub="${id}"><span class="ic">${hubIcon(id)}</span>${L(ar, en)}</a>`; }).join('');
     markNav();
     renderChips();
   }
@@ -795,6 +845,47 @@ Include at most 6 mistakes and 4 better_phrases. Be honest but encouraging. Arab
      ============================================================ */
 
   /* ---------- Home ---------- */
+  /* Observatory: every MEP term you learn lights a star; each trade is a constellation drawn as a pipe route */
+  function observatory() {
+    const SETS = [['hvac', 'HVAC'], ['fire', 'Fire'], ['plumbing', 'Plumbing'], ['electrical', 'Electrical'], ['tnc', 'T&C'], ['bim', 'BIM']];
+    const W = 360, H = 236, cw = 120, ch = 104;
+    let svg = '', lit = 0, total = 0;
+    SETS.forEach(([id, name], k) => {
+      const set = C.VOCAB_SETS.find(x => x.id === id); if (!set) return;
+      const words = set.words, n = words.length;
+      const on = words.filter(w => S.srs[w.en] && S.srs[w.en].box >= 2).length, seen = words.filter(w => S.srs[w.en]).length;
+      lit += on; total += n;
+      // deterministic orthogonal route inside the constellation's cell (like a pipe run on a drawing)
+      const x0 = (k % 3) * cw + 14, y0 = Math.floor(k / 3) * ch + 12;
+      let seed = 7 + k * 31; const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+      const pts = [[x0, y0 + 70]]; let x = x0, y = y0 + 70, hz = true;
+      for (let i = 0; i < 6; i++) { if (hz) x = Math.min(x0 + 92, x + 14 + Math.round(rnd() * 22)); else y = y0 + 8 + Math.round(rnd() * 66); pts.push([x, y]); hz = !hz; }
+      const segs = pts.slice(1).map((p, i) => [pts[i], p, Math.abs(p[0] - pts[i][0]) + Math.abs(p[1] - pts[i][1])]);
+      const len = segs.reduce((a, s2) => a + s2[2], 0);
+      const at = t => { let r = t * len; for (const [a, b, l] of segs) { if (r <= l) { const f = l ? r / l : 0; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; } r -= l; } return pts[pts.length - 1]; };
+      const N = Math.min(n, 14), nl = Math.round(on / n * N), ns = Math.round(seen / n * N), full = on === n;
+      const col = full ? 'var(--spark)' : 'var(--star)';
+      svg += `<path class="route" d="M${pts.map(p => p.join(' ')).join('L')}" stroke="${on ? col : 'var(--star-dim)'}" stroke-opacity="${on ? .75 : .9}" ${on ? '' : 'stroke-dasharray="3 4"'}/>`;
+      for (let i = 0; i < N; i++) {
+        const [sx, sy] = at(N === 1 ? 0 : i / (N - 1));
+        svg += i < nl ? `<circle class="st" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="${i % 4 ? 2.6 : 3.8}" fill="${col}"/>`
+          : i < ns ? `<circle class="st" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2.2" fill="var(--star-dim)"/>`
+            : `<circle class="st" cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="2" fill="none" stroke="var(--star-dim)"/>`;
+      }
+      svg += `<text class="lbl" x="${x0}" y="${y0 + 92}" fill="${on ? col : 'var(--muted)'}">${name} ${on}/${n}</text>`;
+    });
+    const rk = rankOf(S.xp), dx = dayRec().xp, g = goalXP(), C2 = 2 * Math.PI * 21, fr = Math.min(1, dx / g);
+    return `<div class="obs">
+      <div class="obs-head"><h2>${L('مرصدك', 'Your observatory')}${S.name ? '، ' + esc(S.name) : ''}</h2>
+        <span class="obs-streak" title="${L('أيام متتالية', 'Day streak')}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-3.5 2-5 .8 1.4 1.8 2 3 2 0-2.5-1-4.5 0-7z"/></svg>${liveStreak()} ${L('يوماً', 'days')}</span>
+        <span class="chip">${S.level || '—'}</span></div>
+      <svg class="obs-sky" data-go="mep" viewBox="0 0 ${W} ${H}" role="img"><title>${L('كوكبات المصطلحات التي تعلّمتها', 'Constellations of the terms you learned')}</title>${svg}</svg>
+      <div class="obs-sum">${L(`${lit} نجمة مضيئة من ${total} — كل مصطلح تتقنه يُضيء نجمة، وعند اكتمال الكوكبة يتحوّل لونها إلى الذهبي`, `${lit} of ${total} stars lit — every term you master lights one`)}</div>
+      <div class="obs-foot">
+        <svg class="obs-ring" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="21" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="var(--spark)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(fr * C2).toFixed(1)} ${C2.toFixed(1)}" transform="rotate(-90 26 26)"/><text x="26" y="30" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)">${Math.round(fr * 100)}%</text></svg>
+        <div class="obs-rank"><b>${L(rk.ar, rk.en)}</b><span>${dx} / ${g} ${L('نقطة اليوم', 'XP today')}${rk.next ? ' · ' + rk.next + ' ' + L('نقطة حتى رتبة', 'XP to') + ' ' + L(rk.nextAr, rk.nextEn) : ''}</span></div>
+      </div></div>`;
+  }
   /* Home: today's podcast episode + this week's voice-diary topic */
   function homeExtras() {
     const eps = (window.PODCAST || {}).episodes || []; const rec = S.podcast || {};
@@ -822,11 +913,8 @@ Include at most 6 mistakes and 4 better_phrases. Be honest but encouraging. Arab
     const due = dueWords().length;
     const wod = todaysNewWords()[0];
     v.innerHTML = `
-      <div class="card" style="background:linear-gradient(135deg,var(--brandSoft),var(--accentSoft))">
-        <h2>${L('أهلاً', 'Welcome')}${S.name ? ' ' + esc(S.name) : ''} 👋</h2>
-        <p class="muted" style="margin:0">${S.level ? L('مستواك الحالي ', 'Your level ') + `<b>${S.level} – ${C.LEVELS[LI(S.level)].ar}</b>. ` + L('استمر يومياً لتنتقل للمستوى التالي.', 'Keep going daily to move up.') : L('ابدأ باختبار تحديد المستوى (15 دقيقة) لنبني لك خطة شخصية.', 'Start with the placement test to get a personal plan.')}</p>
-        ${!S.level ? `<div class="row" style="margin-top:12px"><button class="btn" data-go="tests">🎯 ${L('ابدأ اختبار تحديد المستوى', 'Start placement test')}</button><button class="btn sec" id="skipA1">${L('ابدأ من الصفر (A1)', 'Start from A1')}</button></div>` : ''}
-      </div>
+      ${observatory()}
+      ${!S.level ? `<div class="row" style="margin:-6px 0 16px"><button class="btn" data-go="tests">🎯 ${L('ابدأ اختبار تحديد المستوى', 'Start placement test')}</button><button class="btn sec" id="skipA1">${L('ابدأ من الصفر (A1)', 'Start from A1')}</button></div>` : ''}
       ${(() => { const f = S.fast || {}; const sp = f.sprints || {}; const n = Object.keys(sp).length; const doneT = !!sp[today()]; return `<div class="card fast-hero home-fast"><div class="row between"><div><div class="small" style="opacity:.85">🚀 ${L('المسار السريع — 90 يوم', 'Fast Track — 90 days')}</div><h2 style="margin:4px 0">${doneT ? '✅ ' + L('أنجزت جلسة اليوم', "Today's sprint done") : L('جلسة اليوم جاهزة', "Today's sprint is ready")} · ${L('اليوم', 'Day')} ${Math.min(90, n + (doneT ? 0 : 1))}/90</h2><div class="small" style="opacity:.9">${L('جلسة واحدة موجّهة تجمع: استرجاع ← جمل جاهزة ← قاعدة ← Shadowing ← تفكير بالإنجليزي ← محادثة', 'One guided session: recall → chunks → pattern → shadowing → think in English → speak')}</div></div><button class="btn fast-go" data-go="fast">${doneT ? L('افتح المسار', 'Open') : '▶️ ' + L('ابدأ الآن', 'Start now')}</button></div></div>`; })()}
       ${(() => { const day = Math.floor(Date.now() / 864e5); const g = VID_SUGG.find(x => x.k === (S.goal === 'daily' ? 'daily' : 'mep')); const q = g.qs[day % g.qs.length]; return `<div class="card"><div class="row between"><div><div class="small muted">🎬 ${L('فيديو اليوم المقترح', 'Suggested video today')}</div><b class="en">${esc(q)}</b><div class="small muted">${L('شاهده ثم حوّله لدرس: نص مزدوج، مفردات، اختبار، Shadowing', 'Watch it, then turn it into a lesson')}</div></div><div class="row" style="gap:6px"><a class="btn sm sec" href="${ytSearch(q)}" target="_blank" rel="noopener">▶️ YouTube</a><button class="btn sm" data-go="video">🎓 ${L('حوّله لدرس', 'Make lesson')}</button><button class="btn sm sec" data-go="blocks">📦 ${L('بلوكات الكلام', 'Blocks')}</button></div></div></div>`; })()}
       ${S.hideInstall ? '' : `<div class="card install-banner"><div class="install-icon sm">${ICON_SVG(48)}</div><div style="flex:1"><b>${L('ثبّت SiteSpeak على موبايلك', 'Install SiteSpeak on your phone')}</b><div class="small muted">${L('أيقونة على الشاشة الرئيسية وفتح بضغطة واحدة', 'Home-screen icon, one-tap launch')}</div></div><button class="btn sm" data-go="install">📲 ${L('ثبّت', 'Install')}</button><button class="iconbtn" id="hideInst" aria-label="close">✕</button></div>`}
@@ -841,7 +929,7 @@ Include at most 6 mistakes and 4 better_phrases. Be honest but encouraging. Arab
       <div class="grid g2">
         <div class="card"><div class="row between"><h2>🗓️ ${L('خطة اليوم', "Today's plan")}</h2><span class="pill">${done}/${plan.length}</span></div>
           <div class="bar" style="margin:8px 0 12px"><i style="width:${done / plan.length * 100}%"></i></div>
-          ${plan.map(t => `<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span>${d.tasks[t.k] ? '✅' : '⬜'} ${t.icon} ${esc(t.label)} <span class="muted small">· ${t.min} ${L('د', 'min')}</span></span><button class="btn sm ${d.tasks[t.k] ? 'sec' : ''}" data-task="${t.k}" data-go="${t.route}">${d.tasks[t.k] ? L('مراجعة', 'Again') : L('ابدأ', 'Start')}</button></div>`).join('')}
+          ${plan.map((t, i) => `<div class="row between" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><span class="mstep ${d.tasks[t.k] ? 'ok' : t === plan.find(x => !d.tasks[x.k]) ? 'now' : ''}">${d.tasks[t.k] ? '✓' : i + 1}</span>${t.icon} ${esc(t.label)} <span class="muted small">· ${t.min} ${L('د', 'min')}</span></span><button class="btn sm ${d.tasks[t.k] ? 'sec' : ''}" data-task="${t.k}" data-go="${t.route}">${d.tasks[t.k] ? L('مراجعة', 'Again') : L('ابدأ', 'Start')}</button></div>`).join('')}
         </div>
         <div>
           ${wod ? `<div class="card"><div class="small muted">${L('كلمة اليوم', 'Word of the day')}</div><div class="row"><b class="en" style="font-size:22px">${esc(wod.en)}</b>${say(wod.en)}</div>${pa(wod.en)}<div>${esc(wod.ar)}</div><div class="en small muted">${esc(wod.ex)}</div>${exa(wod)}</div>` : ''}
@@ -2605,7 +2693,9 @@ DATA: ${JSON.stringify({ week: { minutes: w.mins, activeDays: w.active, tasks: w
         <label>${L('سرعة النطق', 'Speech rate')}<select id="sr">${[0.7, 0.85, 0.95, 1, 1.15].map(r => `<option ${r === S.rate ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
         <label>🔁 ${L('وضع التكرار: عدد المرات', 'Repeat mode: times')}<select id="srepN">${[2, 3, 5, 10].map(x => `<option value="${x}" ${x === repCfg().n ? 'selected' : ''}>${x} ${L('مرات', 'times')}</option>`).join('')}</select></label>
         <label>🔁 ${L('وقفة الترديد بعد كل مرة', 'Pause to repeat')}<select id="srepG">${[[0.6, L('قصيرة', 'Short')], [1, L('عادية', 'Normal')], [1.6, L('طويلة', 'Long')]].map(([g, t]) => `<option value="${g}" ${g === repCfg().gap ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-        <label>🔁 ${L('وضع التكرار', 'Repeat mode')}<select id="srepOn"><option value="0" ${repCfg().on ? '' : 'selected'}>${L('متوقف', 'Off')}</option><option value="1" ${repCfg().on ? 'selected' : ''}>${L('مفعّل', 'On')}</option></select></label></div>
+        <label>🔁 ${L('وضع التكرار', 'Repeat mode')}<select id="srepOn"><option value="0" ${repCfg().on ? '' : 'selected'}>${L('متوقف', 'Off')}</option><option value="1" ${repCfg().on ? 'selected' : ''}>${L('مفعّل', 'On')}</option></select></label>
+        <label>🎯 ${L('هدف النقاط اليومي', 'Daily XP goal')}<select id="sgoal">${[30, 50, 80, 120].map(x => `<option value="${x}" ${x === goalXP() ? 'selected' : ''}>${x} XP</option>`).join('')}</select></label>
+        <label>🔔 ${L('نغمات الإنجاز', 'Achievement sounds')}<select id="ssound"><option value="1" ${S.sound !== false ? 'selected' : ''}>${L('مفعّلة', 'On')}</option><option value="0" ${S.sound === false ? 'selected' : ''}>${L('متوقفة', 'Off')}</option></select></label></div>
         <div class="row" style="margin-top:10px"><button class="btn sec sm" id="stest">🔊 ${L('جرّب الصوت', 'Test voice')}</button><span class="small muted">${TTS.ok ? TTS.voices.length + ' ' + L('صوت إنجليزي متاح على جهازك', 'English voices on this device') : L('النطق غير مدعوم', 'TTS unsupported')}</span></div></div>
       <div id="syncCard"></div>
       <div id="remCard"></div>
@@ -2623,6 +2713,8 @@ DATA: ${JSON.stringify({ week: { minutes: w.mins, activeDays: w.active, tasks: w
     $('#srepN', v).onchange = e => setRep('n', parseInt(e.target.value, 10) || 3);
     $('#srepG', v).onchange = e => setRep('gap', parseFloat(e.target.value) || 1);
     $('#srepOn', v).onchange = e => setRep('on', e.target.value === '1');
+    $('#sgoal', v).onchange = e => { S.goalXP = parseInt(e.target.value, 10) || 50; save(); };
+    $('#ssound', v).onchange = e => { S.sound = e.target.value === '1'; save(); if (S.sound) chime(false); };
     const bind = (id, k, f = x => x, re) => { $(id, v).onchange = e => { S[k] = f(e.target.value); save(); if (re) { renderShell(); route(); } else renderChips(); }; };
     $('#sn', v).oninput = e => { S.name = e.target.value; save(); };
     bind('#sg', 'goal', x => { delete dayRec().newWords; return x; }); bind('#sl', 'level', x => { delete dayRec().newWords; return x; }); bind('#sw', 'newPerDay', x => { delete dayRec().newWords; return +x; });

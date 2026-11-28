@@ -1,0 +1,111 @@
+/* ============================================================
+   SiteSpeak "Observatory" theme
+   Dark: a night sky drawn on blueprint paper. Light: drafting paper.
+   Signal cyan = progress, spark amber = points and streaks.
+   Loaded after app.css; overrides tokens and key components.
+   ============================================================ */
+:root{
+  --bg:#EEF3FB; --surface:#FFFFFF; --surface2:#E6EDF8; --text:#0B1633; --muted:#55627F; --line:#D3DDEE;
+  --brand:#0B6E79; --brand2:#0E8C99; --brandSoft:#DDF2F3; --accent:#3A4FB8; --accentSoft:#E4E8FA;
+  --warn:#B86A00; --warnSoft:#FFF1DC; --spark:#D9820B; --sparkSoft:#FFF1DC;
+  --grid:rgba(11,110,121,.07); --tick:#0B6E79; --star:#0B6E79; --star-dim:#9DB3D6;
+  --radius:14px; --shadow:none;
+  --font:'Readex Pro','IBM Plex Sans Arabic','Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+[data-theme=dark]{
+  --bg:#0B1633; --surface:#11204A; --surface2:#172A58; --text:#E8EEFF; --muted:#9AA8D6; --line:#24366A;
+  --brand:#4FE3D6; --brand2:#2BC4B8; --brandSoft:#12384A; --accent:#9AA8FF; --accentSoft:#1D2A5E;
+  --warn:#FFB23E; --warnSoft:#3A2A10; --spark:#FFB23E; --sparkSoft:#3A2A10;
+  --grid:rgba(79,227,214,.06); --tick:#4FE3D6; --star:#4FE3D6; --star-dim:#2E4580;
+  --shadow:none;
+}
+html,body{font-family:var(--font)}
+body{background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px}
+.en{font-family:'Readex Pro','Inter',system-ui,sans-serif}
+h1,h2,h3,.card h2,.card h3{font-weight:600;letter-spacing:0}
+
+/* panels: drawing-sheet frames with corner ticks instead of shadows */
+.card:not(.fast-hero):not(.install-hero),.stat,.tile{border-radius:16px;box-shadow:none;
+  background-image:
+    linear-gradient(var(--tick),var(--tick)),linear-gradient(var(--tick),var(--tick)),
+    linear-gradient(var(--tick),var(--tick)),linear-gradient(var(--tick),var(--tick));
+  background-repeat:no-repeat;
+  background-size:14px 1.5px,1.5px 14px,14px 1.5px,1.5px 14px;
+  background-position:top 7px left 7px,top 7px left 7px,bottom 7px right 7px,bottom 7px right 7px;
+  background-color:var(--surface)}
+.stat,.tile{background-size:10px 1.5px,1.5px 10px,10px 1.5px,1.5px 10px}
+.stat .v{font-weight:600}
+.tile:hover{border-color:var(--brand);transform:none}
+
+/* the Fast Track card: a night-sky panel in both themes */
+.fast-hero{border-radius:18px;border:1px solid #24366A!important;color:#E8EEFF;background-color:#0B1633!important;
+  background-image:linear-gradient(rgba(79,227,214,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(79,227,214,.07) 1px,transparent 1px)!important;
+  background-size:20px 20px!important}
+.fast-ring::before{background:#0B1633}
+.btn.fast-go{background:#FFB23E;color:#1f1300;box-shadow:none}
+.install-hero{border-radius:16px}
+
+/* chrome */
+.side,.topbar{background:var(--surface)}
+.topbar{backdrop-filter:none}
+.nav a{padding:10px 12px;font-size:15px}
+.nav a.on{background:var(--brandSoft);color:var(--brand)}
+.nav .ic svg,.bottom a .ic svg{width:22px;height:22px;display:block;margin:auto}
+.bottom a .ic{font-size:0;line-height:0;margin-bottom:2px}
+.chip{background:var(--surface2)}
+#chipStreak{color:var(--spark)}
+.btn{border-radius:12px;font-weight:600}
+[data-theme=dark] .btn{color:#06201d}
+.btn.sec{background:var(--surface2)}
+.pill{background:var(--brandSoft);color:var(--brand)}
+
+/* ---------- Observatory hero ---------- */
+.obs{position:relative;border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:16px;
+  background:var(--surface);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:20px 20px}
+[data-theme=dark] .obs{background-color:#0A1530}
+.obs-head{display:flex;align-items:center;gap:10px;padding:14px 16px 0}
+.obs-head h2{margin:0;font-size:19px;flex:1}
+.obs-streak{color:var(--spark);font-weight:600;font-size:14px;display:flex;align-items:center;gap:4px}
+.obs-sky{display:block;width:100%;max-width:560px;margin:0 auto;height:auto;cursor:pointer;direction:ltr}
+.obs-sky .route{fill:none;stroke-width:1.6;stroke-linejoin:round}
+.obs-sky .st{transition:r .3s}
+.obs-sky .lbl{font-size:10.5px;font-family:var(--font)}
+.obs-foot{display:flex;align-items:center;gap:12px;padding:10px 16px 14px;border-top:1px dashed var(--line)}
+.obs-ring{flex:0 0 52px}
+.obs-rank b{display:block;font-size:16px}
+.obs-rank span{font-size:12.5px;color:var(--muted)}
+.obs-sum{font-size:12px;color:var(--muted);text-align:center;margin-top:-4px}
+
+/* mission steps (today's plan is a real sequence) */
+.mstep{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--line);font-size:12px;font-weight:600;color:var(--muted);margin-inline-end:6px;vertical-align:middle}
+.mstep.ok{background:var(--brand);border-color:var(--brand);color:var(--surface)}
+.mstep.now{border-color:var(--spark);color:var(--spark)}
+
+/* achievements as lit medals */
+.badge{border-radius:16px;background:var(--surface)}
+.badge:not(.locked){border-color:var(--spark);box-shadow:inset 0 0 0 1px var(--sparkSoft)}
+
+/* ---------- level-up / goal moment ---------- */
+.celebrate{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(5,10,30,.55);animation:cel-in .25s ease-out}
+.celebrate .cel-card{position:relative;z-index:2;text-align:center;padding:22px 26px;border-radius:20px;min-width:240px;
+  background:#0B1633;color:#E8EEFF;border:1px solid #2a3c72;animation:cel-pop .45s cubic-bezier(.2,1.4,.4,1)}
+.celebrate .cel-k{font-size:13px;color:#9AA8D6}
+.celebrate .cel-t{font-size:26px;font-weight:600;color:#FFB23E;margin:6px 0}
+.celebrate .cel-s{font-size:13px;color:#9AA8D6}
+.celebrate .spark{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#4FE3D6;z-index:1;
+  animation:cel-fly 1.1s ease-out forwards}
+.celebrate .spark.a{background:#FFB23E}
+@keyframes cel-in{from{opacity:0}}
+@keyframes cel-pop{from{transform:scale(.7);opacity:0}}
+@keyframes cel-fly{from{transform:translate(-50%,-50%) scale(1);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+@media (prefers-reduced-motion:reduce){
+  .celebrate,.celebrate .cel-card{animation:none}
+  .celebrate .spark{display:none}
+}
+@media (max-width:860px){
+  .obs-head h2{font-size:17px}
+}
