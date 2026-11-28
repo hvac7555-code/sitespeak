@@ -393,7 +393,7 @@
   const ROUTES = [
     ['home', '🏠', 'الرئيسية', 'Home Dashboard', 0], ['fast', '🚀', 'المسار السريع 90 يوم', 'Fast Track 90', 0], ['plan', '🗓️', 'خطتي التعليمية', 'My Learning Plan', 0], ['levels', '🪜', 'المستويات', 'English Levels', 0],
     ['translate', '🌐', 'المترجم', 'Translator', 1], ['tutor', '🤖', 'المحادثة مع المدرس', 'AI Conversation', 1], ['vocab', '📚', 'المفردات', 'Vocabulary', 1], ['grammar', '✍️', 'القواعد', 'Grammar', 1],
-    ['listening', '🎧', 'الاستماع', 'Listening', 1], ['podcast', '🎙️', 'البودكاست', 'Podcast', 1], ['pron', '🗣️', 'النطق', 'Pronunciation', 1], ['reading', '📖', 'القراءة', 'Reading', 1], ['blocks', '📦', 'بلوكات الكلام', 'Speaking Blocks', 1], ['video', '🎬', 'التعلم من الفيديو', 'Learn from Video', 1], ['writing', '📝', 'الكتابة والترجمة', 'Writing', 1],
+    ['listening', '🎧', 'الاستماع', 'Listening', 1], ['podcast', '🎙️', 'البودكاست', 'Podcast', 1], ['drive', '🎧', 'استماع حر', 'Hands-free', 1], ['pron', '🗣️', 'النطق', 'Pronunciation', 1], ['reading', '📖', 'القراءة', 'Reading', 1], ['blocks', '📦', 'بلوكات الكلام', 'Speaking Blocks', 1], ['video', '🎬', 'التعلم من الفيديو', 'Learn from Video', 1], ['writing', '📝', 'الكتابة والترجمة', 'Writing', 1],
     ['business', '💼', 'الإنجليزية المهنية', 'Business English', 2], ['mep', '🔧', 'الإنجليزية الهندسية MEP', 'Engineering & MEP English', 2], ['site', '🦺', 'محاكي التواصل في الموقع', 'Site Communication', 2],
     ['emails', '📧', 'الإيميلات والتقارير', 'Professional Emails', 2], ['interview', '🤝', 'محاكي المقابلات', 'Interview Simulator', 2],
     ['tests', '🧪', 'الاختبارات والتقييم', 'Tests & Assessments', 3], ['progress', '📈', 'تقدمي', 'My Progress', 3], ['diary', '📼', 'يومياتي الصوتية', 'Voice diary', 3], ['settings', '⚙️', 'الإعدادات', 'Settings', 3], ['install', '📲', 'ثبّت التطبيق', 'Install app', 3]
@@ -405,14 +405,14 @@
     { id: 'home', ic: '🏠', ar: 'الرئيسية', en: 'Home', items: ['home', 'plan'] },
     { id: 'fast', ic: '🚀', ar: 'المسار السريع', en: 'Fast Track', items: ['fast'] },
     { id: 'learn', ic: '📚', ar: 'تعلّم', en: 'Learn', items: ['levels', 'vocab', 'grammar', 'reading'] },
-    { id: 'speak', ic: '🎧', ar: 'اسمع واتكلم', en: 'Listen & Speak', items: ['podcast', 'listening', 'pron', 'blocks', 'diary', 'video'] },
+    { id: 'speak', ic: '🎧', ar: 'اسمع واتكلم', en: 'Listen & Speak', items: ['podcast', 'drive', 'listening', 'pron', 'blocks', 'diary', 'video'] },
     { id: 'work', ic: '🔧', ar: 'إنجليزي الشغل', en: 'Work English', items: ['mep', 'business', 'emails', 'writing', 'site', 'interview'] },
     { id: 'tutor', ic: '🤖', ar: 'المدرس والمترجم', en: 'Tutor & Translator', items: ['tutor', 'translate'] },
     { id: 'me', ic: '📈', ar: 'تقدمي', en: 'My Progress', items: ['progress', 'tests', 'settings', 'install'] },
   ];
   const HUB_OF = {}; HUBS.forEach(h => h.items.forEach(r => { HUB_OF[r] = h.id; }));
   const TAB_NAME = { home: ['اليوم', 'Today'], plan: ['خطتي', 'My plan'], levels: ['المستويات', 'Levels'], vocab: ['المفردات', 'Vocabulary'], grammar: ['القواعد', 'Grammar'], reading: ['القراءة', 'Reading'],
-    podcast: ['البودكاست', 'Podcast'], listening: ['الاستماع', 'Listening'], pron: ['النطق', 'Pronunciation'], blocks: ['بلوكات الكلام', 'Speaking blocks'], diary: ['يومياتي', 'Voice diary'], video: ['الفيديو', 'Video'],
+    podcast: ['البودكاست', 'Podcast'], drive: ['استماع حر', 'Hands-free'], listening: ['الاستماع', 'Listening'], pron: ['النطق', 'Pronunciation'], blocks: ['بلوكات الكلام', 'Speaking blocks'], diary: ['يومياتي', 'Voice diary'], video: ['الفيديو', 'Video'],
     mep: ['MEP', 'MEP'], business: ['المهنية', 'Business'], emails: ['الإيميلات', 'Emails'], writing: ['الكتابة', 'Writing'], site: ['محاكي الموقع', 'Site simulator'], interview: ['المقابلات', 'Interviews'],
     tutor: ['المدرس', 'Tutor'], translate: ['المترجم', 'Translator'], progress: ['تقدمي', 'Progress'], tests: ['الاختبارات', 'Tests'], settings: ['الإعدادات', 'Settings'], install: ['التثبيت', 'Install'] };
   const hubLast = {};   // last section opened in each hub, so the hub link returns there
@@ -1595,6 +1595,83 @@ Max 4 issues, short and practical.`);
       rec.start(1000);
       btn.innerHTML = '⏹️ ' + L('إيقاف وحفظ', 'Stop & save'); msg.textContent = '🔴 ' + L('بيسجّل… اتكلم بالإنجليزي عن الموضوع', 'Recording… speak in English about the topic');
     };
+  };
+  /* ---------- Hands-free playlists ---------- */
+  const DRV = { list: [], i: 0, playing: false, token: 0, src: '', shuffle: false, loop: true,
+    stop() { this.playing = false; this.token++; TTS.stop(); } };
+  window.addEventListener('hashchange', () => { if (DRV.playing) DRV.stop(); });
+  function driveSources() {
+    const src = [];
+    const F = window.FAST || {}; const ch = F.CHUNKS || [];
+    ['A1', 'A2', 'B1', 'B2'].forEach(lv => { const it = ch.filter(c => c.lv === lv); if (it.length) src.push({ id: 'fast-' + lv, g: L('جمل جاهزة للشغل', 'Ready work sentences'), name: L('جمل مستوى ', 'Level ') + lv, items: it.map(c => ({ en: c.en, ar: c.ar })) }); });
+    const ex = window.EX_AR || {};
+    const mepIds = ['hvac', 'fire', 'plumbing', 'electrical', 'construction', 'pm', ...(C.MEP_PLUS_SETS || [])];
+    mepIds.forEach(id => { const st = C.VOCAB_SETS.find(x => x.id === id); if (st) src.push({ id: 'set-' + id, g: L('مصطلحات MEP مع جملة', 'MEP terms + example'), name: st.ar + ' · ' + st.title, items: st.words.map(w => ({ en: w.en + '. ' + w.ex, ar: w.ar + (ex[w.en] ? ' — ' + ex[w.en] : '') })) }); });
+    C.DIALOGUES.filter(d => d.id.startsWith('mep-')).forEach(d => src.push({ id: 'dlg-' + d.id, g: L('حوارات الموقع', 'Site dialogues'), name: d.ar, items: d.lines.map(l => ({ en: l[1], ar: l[2] })) }));
+    ((window.PODCAST || {}).episodes || []).forEach(e => src.push({ id: 'pod-' + e.id, g: L('حلقات البودكاست', 'Podcast episodes'), name: e.n + '. ' + e.ar, items: e.lines.map(l => ({ en: l[1], ar: l[2] })) }));
+    const hw = activeHard().map(([w]) => ({ en: w, ar: '' }));
+    if (hw.length) src.unshift({ id: 'hard', g: L('ليك انت', 'For you'), name: L('كلماتي الصعبة', 'My hard words') + ' (' + hw.length + ')', items: hw });
+    return src;
+  }
+  views.drive = v => {
+    DRV.stop();
+    const srcs = driveSources(); S.drive = S.drive || {};
+    const cur = srcs.find(x => x.id === S.drive.src) || srcs.find(x => x.id === 'fast-' + (['A1', 'A2', 'B1', 'B2'].includes(level()) ? level() : 'B1')) || srcs[0];
+    const groups = [...new Set(srcs.map(x => x.g))];
+    v.innerHTML = `<div class="card"><h2>🎧 ${L('استماع حر', 'Hands-free listening')}</h2>
+        <p class="muted small">${L('اختار قائمة واضغط تشغيل: الجمل هتتقال ورا بعض لوحدها، والترجمة قدامك، ووقفة بعد كل جملة علشان ترددها. مناسب في العربية أو وانت ماشي. شغّل 🔁 فوق لو عايز كل جملة تتكرر أكتر من مرة.', 'Pick a list and press play: sentences play one after another with the translation and a pause to repeat. Turn on 🔁 to repeat each one.')}</p>
+        <label>${L('القائمة', 'Playlist')}<select id="dvSrc">${groups.map(g => `<optgroup label="${esc(g)}">${srcs.filter(x => x.g === g).map(x => `<option value="${x.id}" ${x.id === cur.id ? 'selected' : ''}>${esc(x.name)} (${x.items.length})</option>`).join('')}</optgroup>`).join('')}</select></label>
+        <div class="row small" style="margin-top:10px;gap:14px">
+          <label class="row" style="gap:6px;margin:0;align-items:center"><input type="checkbox" id="dvShuf" ${S.drive.shuffle ? 'checked' : ''}> ${L('ترتيب عشوائي', 'Shuffle')}</label>
+          <label class="row" style="gap:6px;margin:0;align-items:center"><input type="checkbox" id="dvLoop" ${S.drive.loop !== false ? 'checked' : ''}> ${L('إعادة القائمة من الأول', 'Loop')}</label>
+          <label class="row" style="gap:6px;margin:0;align-items:center">${L('السرعة', 'Speed')} <select id="dvRate" style="width:auto">${[0.75, 0.9, 1, 1.15].map(r => `<option value="${r}" ${r === (S.drive.rate || 1) ? 'selected' : ''}>${r}×</option>`).join('')}</select></label>
+        </div></div>
+      <div class="card" style="text-align:center">
+        <div class="small muted" id="dvCount"></div>
+        <div class="en" id="dvEn" style="font-size:22px;font-weight:700;margin:12px 0 6px;min-height:60px"></div>
+        <div id="dvAr" dir="rtl" class="muted" style="font-size:17px;min-height:28px"></div>
+        <div style="height:6px;background:var(--surface2);border-radius:4px;margin:14px 0;overflow:hidden"><div id="dvBar" style="height:100%;width:0;background:var(--brand);transition:width .3s"></div></div>
+        <div class="row" style="justify-content:center;gap:10px">
+          <button class="btn sec" id="dvPrev">⏮</button><button class="btn" id="dvPlay" style="min-width:130px">▶️ ${L('تشغيل', 'Play')}</button><button class="btn sec" id="dvNext">⏭</button>
+        </div>
+        <p class="small muted" style="margin:12px 0 0">💡 ${L('خلّي الشاشة مفتوحة وانت بتسمع — لو الموبايل قفل الشاشة ممكن الصوت يقف.', 'Keep the screen on while listening — the audio may stop if the phone locks.')}</p></div>`;
+    let list = cur.items.slice();
+    const order = () => { list = cur.items.slice(); if (S.drive.shuffle) list.sort(() => Math.random() - .5); };
+    order(); DRV.src = cur.id; DRV.i = Math.min(S.drive.src === cur.id ? (S.drive.i || 0) : 0, list.length - 1);
+    const btn = $('#dvPlay', v);
+    const paint = () => {
+      const it = list[DRV.i] || { en: '', ar: '' };
+      $('#dvEn', v).textContent = it.en; $('#dvAr', v).textContent = it.ar || '';
+      $('#dvCount', v).textContent = (DRV.i + 1) + ' / ' + list.length + ' · ' + cur.name;
+      $('#dvBar', v).style.width = Math.round((DRV.i + 1) / list.length * 100) + '%';
+      btn.innerHTML = DRV.playing ? '⏸️ ' + L('إيقاف', 'Pause') : '▶️ ' + L('تشغيل', 'Play');
+    };
+    const remember = () => { S.drive.src = cur.id; S.drive.i = DRV.i; save(); };
+    const pauseFor = t => Math.max(1500, String(t).split(/\s+/).length * 450 / (S.drive.rate || 1));
+    const play = () => {
+      const t = ++DRV.token, it = list[DRV.i]; paint(); remember(); lastInput = Date.now();
+      TTS.speak(it.en, { rate: S.drive.rate || 1, onend: () => {
+        if (t !== DRV.token || !DRV.playing) return;
+        // pause to repeat (repeat mode already pauses after each repetition)
+        setTimeout(() => {
+          if (t !== DRV.token || !DRV.playing) return;
+          if (DRV.i >= list.length - 1) {
+            if (S.drive.loop === false) { DRV.playing = false; paint(); toast('✅ ' + L('خلصت القائمة', 'Playlist finished')); addXP(5); return; }
+            DRV.i = 0; addXP(5);
+          } else DRV.i++;
+          play();
+        }, repCfg().on ? 400 : pauseFor(it.en));
+      } });
+    };
+    const go = k => { const was = DRV.playing; DRV.stop(); DRV.i = (k + list.length) % list.length; DRV.playing = was; if (was) play(); else { paint(); remember(); } };
+    btn.onclick = () => { if (DRV.playing) { DRV.stop(); paint(); } else { DRV.playing = true; play(); } };
+    $('#dvPrev', v).onclick = () => go(DRV.i - 1);
+    $('#dvNext', v).onclick = () => go(DRV.i + 1);
+    $('#dvSrc', v).onchange = e => { S.drive.src = e.target.value; S.drive.i = 0; save(); route(); };
+    $('#dvShuf', v).onchange = e => { S.drive.shuffle = e.target.checked; S.drive.i = 0; save(); route(); };
+    $('#dvLoop', v).onchange = e => { S.drive.loop = e.target.checked; save(); };
+    $('#dvRate', v).onchange = e => { S.drive.rate = parseFloat(e.target.value) || 1; save(); if (DRV.playing) go(DRV.i); };
+    paint();
   };
   views.pron = v => {
     if (planTask === 'speaking' && pronTab === 'pairs') pronTab = 'shadow';
