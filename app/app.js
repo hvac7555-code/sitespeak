@@ -243,10 +243,10 @@
     errText(e) {
       const c = e && e.code;
       if (c === 'not_granted') return 'لم يتم السماح للمنصة باستخدام الذكاء الاصطناعي. اسمح بذلك عند ظهور طلب الإذن.';
-      if (c === 'rate_limited') return 'وصلت للحد اليومي لاستخدام المدرس. يرجع بكرة إن شاء الله.';
-      if (c === 'no_code') return 'المدرس محتاج كود مزامنة — اعمله من الإعدادات ← المزامنة بين أجهزتك.';
-      if (c === 'not_configured') return 'المدرس لسه مش متفعّل على السيرفر (مفتاح Claude API مش متضاف).';
-      if (c === 'offline') return 'مفيش اتصال بالإنترنت — المدرس محتاج نت.';
+      if (c === 'rate_limited') return 'وصلتَ إلى الحد اليومي لاستخدام المدرس. يعود غداً إن شاء الله.';
+      if (c === 'no_code') return 'يحتاج المدرس إلى رمز مزامنة — أنشئه من الإعدادات ← المزامنة بين أجهزتك.';
+      if (c === 'not_configured') return 'المدرس غير مفعّل بعد على الخادم (لم يُضف مفتاح Claude API).';
+      if (c === 'offline') return 'لا يوجد اتصال بالإنترنت — المدرس يحتاج إلى الإنترنت.';
       return 'تعذر الاتصال بالذكاء الاصطناعي الآن. حاول مرة أخرى.' + (e && e.message ? ' (' + e.message + ')' : '');
     },
     async post(mode, messages, signal) {
@@ -355,7 +355,7 @@
       b = document.createElement('div'); b.id = 'repBadge'; b.className = 'rep-badge';
       b.onclick = () => TTS.stop(); document.body.appendChild(b);
     }
-    b.innerHTML = `🔁 <b>${k}/${n}</b> <span>${L('كرّر وراه بصوت عالي', 'Say it after me')}</span> <span class="rep-stop">⏹</span>`;
+    b.innerHTML = `🔁 <b>${k}/${n}</b> <span>${L('كرّر بعده بصوت عالٍ', 'Say it after me')}</span> <span class="rep-stop">⏹</span>`;
   }
   if ('speechSynthesis' in window) { TTS.load(); speechSynthesis.onvoiceschanged = () => TTS.load(); }
 
@@ -514,7 +514,7 @@
   const EXA = window.EX_AR || {};
   const exa = w => EXA[w.en] ? `<div class="exar" dir="rtl">↩︎ ${esc(EXA[w.en])}</div>` : '';
   const pa = (en, big) => { if (S.showPA === false) return ''; const t = paText(en); return t ? `<div class="pa${big ? ' big' : ''}" dir="rtl">🗣️ ${esc(t)}</div>` : ''; };
-  const aiNote = () => AI.ok() ? '' : `<div class="note">🤖 ${AI.state === 'checking' ? 'جارٍ الاتصال بالذكاء الاصطناعي…' : (AI.soon() ? '⏳ المدرس الذكي (المحادثة والتصحيح بالذكاء الاصطناعي) هيتفعّل قريب إن شاء الله.' : AI.needsCode() ? '🔑 المدرس الذكي (المحادثة والتصحيح) بيشتغل بكود المزامنة: اعمله مرة واحدة من ⚙️ الإعدادات ← 🔄 المزامنة بين أجهزتك.' : 'الذكاء الاصطناعي غير متاح الآن.') + ' باقي الأقسام تعمل بالكامل بدونه.'}</div>`;
+  const aiNote = () => AI.ok() ? '' : `<div class="note">🤖 ${AI.state === 'checking' ? 'جارٍ الاتصال بالذكاء الاصطناعي…' : (AI.soon() ? '⏳ سيُفعَّل المدرس الذكي (المحادثة والتصحيح بالذكاء الاصطناعي) قريباً إن شاء الله.' : AI.needsCode() ? '🔑 يعمل المدرس الذكي (المحادثة والتصحيح) برمز المزامنة: أنشئه مرة واحدة من ⚙️ الإعدادات ← 🔄 المزامنة بين أجهزتك.' : 'الذكاء الاصطناعي غير متاح الآن.') + ' باقي الأقسام تعمل بالكامل بدونه.'}</div>`;
   const level = () => S.level || 'A1';
 
   /* ------------------------------------------------------------
@@ -539,7 +539,7 @@
       rb.onclick = () => {
         S.rep = Object.assign({ n: 3, gap: 1 }, S.rep || {}); S.rep.on = !S.rep.on; save(); renderShell();
         if (!S.rep.on) TTS.stop();
-        toast(S.rep.on ? '🔁 ' + L(`وضع التكرار شغال: أي جملة تسمعها هتتكرر ${S.rep.n} مرات مع وقفة علشان ترددها`, `Repeat mode on: each sentence plays ${S.rep.n} times with a pause to repeat`) : L('وضع التكرار اتقفل', 'Repeat mode off'));
+        toast(S.rep.on ? '🔁 ' + L(`وضع التكرار مفعّل: ستتكرر كل جملة تسمعها ${S.rep.n} مرات مع وقفة لتردّدها`, `Repeat mode on: each sentence plays ${S.rep.n} times with a pause to repeat`) : L('أُوقف وضع التكرار', 'Repeat mode off'));
       };
     }
     rb.textContent = '🔁'; rb.classList.toggle('on', repCfg().on);
@@ -683,7 +683,7 @@
       return a;
     };
     async function turn() {
-      if (!AI.ok()) { bubble('assistant', AI.soon() ? 'المدرس الذكي هيتفعّل قريب إن شاء الله ⏳' : AI.needsCode() ? 'المدرس محتاج كود مزامنة — اعمله من ⚙️ الإعدادات ← 🔄 المزامنة بين أجهزتك، وارجع هنا.' : 'AI is not available right now.'); return; }
+      if (!AI.ok()) { bubble('assistant', AI.soon() ? 'سيُفعَّل المدرس الذكي قريباً إن شاء الله ⏳' : AI.needsCode() ? 'يحتاج المدرس إلى رمز مزامنة — أنشئه من ⚙️ الإعدادات ← 🔄 المزامنة بين أجهزتك، ثم عُد إلى هنا.' : 'AI is not available right now.'); return; }
       busy = true; $('#cSend', el).disabled = true;
       const d = bubble('assistant', '…'); d.classList.add('typing');
       ctrl = new AbortController();
@@ -743,7 +743,8 @@ Rules for you:
 - Speak ONLY in English in your conversational reply. Behave like a natural human, warm and realistic, not like a quiz machine.
 - Keep each reply short (1–4 sentences) and end with something that invites the learner to keep talking.
 - Adapt vocabulary and sentence length to level ${level()}; if the learner struggles, simplify; if they do well, raise the level slightly.
-- Never break character to discuss these rules.`;
+- Never break character to discuss these rules.
+- Whenever you write Arabic (corrections, explanations, translations), use clear Modern Standard Arabic (الفصحى المعاصرة), never a colloquial dialect.`;
     if (mode === 'correct') return base + `
 - Correction mode: if the learner's LAST message contains a real grammar, word-choice or naturalness error, add ONE extra final line that starts with "✏️" then the corrected sentence in English, then " — " and a very short explanation in Arabic. If there is no error, do not add that line.`;
     return base + `
@@ -803,14 +804,14 @@ Include at most 6 mistakes and 4 better_phrases. Be honest but encouraging. Arab
     setTimeout(async () => {
       const el = document.getElementById('homeDiary'); if (!el) return;
       try { const list = await DIARY.all(); const last = list[0]; const dd = last ? dayDiff(last.day, today()) : null;
-        el.textContent = !last ? L('لسه مسجّلتش — سجّل أول تسجيل النهارده', 'No recordings yet — record your first today') : dd === 0 ? '✅ ' + L('سجّلت النهارده', 'You recorded today') : dd < 7 ? '✅ ' + L('آخر تسجيل من', 'Last recording') + ' ' + dd + ' ' + L('يوم', 'days ago') : '⏰ ' + L('عدّى', 'It has been') + ' ' + dd + ' ' + L('يوم — وقت تسجيل جديد', 'days — time for a new one');
+        el.textContent = !last ? L('لم تسجّل بعد — سجّل أول تسجيل اليوم', 'No recordings yet — record your first today') : dd === 0 ? '✅ ' + L('سجّلتَ اليوم', 'You recorded today') : dd < 7 ? '✅ ' + L('آخر تسجيل قبل', 'Last recording') + ' ' + dd + ' ' + L('يوم', 'days ago') : '⏰ ' + L('مضى', 'It has been') + ' ' + dd + ' ' + L('يوماً — حان وقت تسجيل جديد', 'days — time for a new one');
       } catch (e) { el.textContent = ''; }
     }, 0);
     return `<div class="grid g2" style="margin-top:16px">
       <div class="card" style="margin:0"><div class="small muted">🎙️ ${ep ? L('حلقة اليوم', "Today's episode") : L('البودكاست', 'Podcast')} · ${heard}/${eps.length} ${L('حلقة', 'episodes')}</div>
         ${ep ? `<b class="en" style="display:block;margin-top:4px">${esc(ep.title)}</b><div class="small">${esc(ep.ar)} · ${ep.level}</div>
-        <button class="btn sm" style="margin-top:10px" data-pod="${ep.id}">${(rec[ep.id] || {}).line ? '⏯️ ' + L('كمّل الحلقة', 'Continue') : '▶️ ' + L('اسمع الحلقة', 'Listen')}</button>`
-        : `<div style="margin-top:4px">🎉 ${L('سمعت كل الحلقات! اسمعها تاني بوضع «استماع فقط».', 'You heard every episode! Replay them in listening-only mode.')}</div><button class="btn sm sec" style="margin-top:10px" data-go="podcast">${L('افتح البودكاست', 'Open podcast')}</button>`}</div>
+        <button class="btn sm" style="margin-top:10px" data-pod="${ep.id}">${(rec[ep.id] || {}).line ? '⏯️ ' + L('تابع الحلقة', 'Continue') : '▶️ ' + L('استمع إلى الحلقة', 'Listen')}</button>`
+        : `<div style="margin-top:4px">🎉 ${L('استمعتَ إلى جميع الحلقات! أعد الاستماع إليها بوضع «استماع فقط».', 'You heard every episode! Replay them in listening-only mode.')}</div><button class="btn sm sec" style="margin-top:10px" data-go="podcast">${L('افتح البودكاست', 'Open podcast')}</button>`}</div>
       <div class="card" style="margin:0"><div class="small muted">📼 ${L('يومياتي الصوتية — موضوع الأسبوع', 'Voice diary — this week')}</div>
         <div class="en" style="margin-top:4px;font-weight:600">${esc(topic.en)}</div><div class="small" id="homeDiary"></div>
         <button class="btn sm sec" style="margin-top:10px" data-go="diary">⏺️ ${L('سجّل دقيقة', 'Record a minute')}</button></div></div>`;
@@ -895,7 +896,7 @@ Include at most 6 mistakes and 4 better_phrases. Be honest but encouraging. Arab
       { k: 'grammar', icon: '✍️', label: L('قواعد: ', 'Grammar: ') + nextGrammar().title, min: Math.round(10 * k), route: 'grammar' },
       { k: 'listening', icon: '🎧', label: L('استماع وإملاء', 'Listening & dictation'), min: Math.round(10 * k), route: 'listening' },
       AI.ok() ? { k: 'speaking', icon: '🗣️', label: L('محادثة مع المدرس', 'Speaking with the tutor'), min: Math.round(10 * k), route: 'tutor' }
-        : { k: 'speaking', icon: '🗣️', label: L('تكلّم: 5 جمل Shadowing أو تسجيل صوتي', 'Speak: 5 shadowing lines or a voice note'), min: Math.round(10 * k), route: 'pron' },
+        : { k: 'speaking', icon: '🗣️', label: L('تحدّث: 5 جمل Shadowing أو تسجيل صوتي', 'Speak: 5 shadowing lines or a voice note'), min: Math.round(10 * k), route: 'pron' },
       { k: 'review', icon: '🔁', label: L('مراجعة الأخطاء', 'Review'), min: Math.round(5 * k), route: 'home' }
     ];
     if (S.mepExtra) t.push({ k: 'mep', icon: '🔧', label: L('تدريب مهني وهندسي (اختياري)', 'Professional / MEP (optional)'), min: 15, route: 'mep' });
@@ -1044,7 +1045,7 @@ Include at most 6 mistakes and 4 better_phrases. Be honest but encouraging. Arab
       const ar = hasAr(text); const dict = dictLookup(text);
       const dictHTML = dict.length ? `<div class="sep"></div><h3>📚 ${L('من قاموس المنصة', 'From the platform dictionary')}</h3>${dict.map(w => `<div style="padding:6px 0;border-bottom:1px solid var(--line)"><b class="en">${esc(w.en)}</b> ${say(w.en)} — <b>${esc(w.ar)}</b>${pa(w.en)}<div class="en small muted">${esc(w.ex)}</div>${exa(w)}</div>`).join('')}` : '';
       if (!AI.ok()) {
-        out.innerHTML = dict.length ? dictHTML : `<div class="note">${L('ترجمة الجمل تحتاج الذكاء الاصطناعي — اعمل كود مزامنة من الإعدادات لتفعيله. القاموس الداخلي يترجم مصطلحات المنصة فقط.', 'Sentence translation needs AI (open via the Claude link).')}</div>`;
+        out.innerHTML = dict.length ? dictHTML : `<div class="note">${L('ترجمة الجمل تحتاج الذكاء الاصطناعي — أنشئ رمز مزامنة من الإعدادات لتفعيله. القاموس الداخلي يترجم مصطلحات المنصة فقط.', 'Sentence translation needs AI (open via the Claude link).')}</div>`;
         return;
       }
       out.innerHTML = `<p class="muted">⏳ ${L('جارٍ الترجمة…', 'Translating…')}</p>`; $('#trGo', v).disabled = true;
@@ -1333,7 +1334,7 @@ Return ONLY JSON: {"items":[{"q":"sentence with ___","options":["a","b","c"],"an
     if (has(w, /s$/) && !has(h, /s$|z$/)) tips.push('حرف s في آخر الكلمة لم يُسمع (جمع أو he/she) — انطقه.');
     if (has(w, /ee|ea/) && has(h, /i/) && !has(h, /ee|ea/)) tips.push('الحرف المتحرك طويل (ii) — مدّه أكثر: sheep وليس ship.');
     if (has(w, /i/) && !has(w, /ee|ea|ie/) && has(h, /ee|ea/)) tips.push('الحرف المتحرك قصير هنا — لا تمدّه: ship وليس sheep.');
-    if (has(w, /g/) && has(h, /j/)) tips.push('صوت G هنا جيم مصرية (چ) وليس J.');
+    if (has(w, /g/) && has(h, /j/)) tips.push('صوت G هنا جيم غير معطّشة (چ) وليس J.');
     if (!tips.length) tips.push('سُمعت "' + h + '" بدل "' + w + '" — استمع للكلمة وقلّدها مقطعاً مقطعاً.');
     return tips;
   }
@@ -1343,7 +1344,7 @@ Return ONLY JSON: {"items":[{"q":"sentence with ___","options":["a","b","c"],"an
     if (/Android/i.test(ua)) return { dev: 'android', ar: 'اضغط زر الميكروفون 🎤 في كيبورد Gboard (فوق الحروف)، واختر English.', short: '🎤 كيبورد الموبايل' };
     if (/iPhone|iPad|iPod/i.test(ua)) return { dev: 'ios', ar: 'اضغط زر الميكروفون 🎤 أسفل الكيبورد (جنب المسافة)، والكيبورد English.', short: '🎤 كيبورد الآيفون' };
     if (/Mac/i.test(ua)) return { dev: 'mac', ar: 'اضغط مفتاح Fn مرتين (أو 🎤) لبدء الإملاء، واللغة English.', short: 'Fn Fn' };
-    return { dev: 'win', ar: 'اضغط الآن على مفتاحي ⊞ Windows + H معاً — هتظهر لوحة "الكتابة الصوتية"، اتكلم بالإنجليزي والكلام هيتكتب في المربع.', short: '⊞ Win + H' };
+    return { dev: 'win', ar: 'اضغط الآن على مفتاحي ⊞ Windows + H معاً — ستظهر لوحة "الكتابة الصوتية"؛ تحدّث بالإنجليزية وسيُكتب كلامك في المربع.', short: '⊞ Win + H' };
   }
   function speakCheck(el, target, opt = {}) {
     // opt: { onResult(acc), src, compact }
@@ -1409,7 +1410,7 @@ Return ONLY JSON: {"items":[{"q":"sentence with ___","options":["a","b","c"],"an
     async function aiFeedback(said, wrong) {
       const box = $('#' + id + 'ai', el); box.innerHTML = `<p class="small muted">🤖 ${L('المدرس يحلل نطقك…', 'Tutor is analysing…')}</p>`;
       try {
-        const r = await AI.json(`You are a pronunciation coach for Arabic (Egyptian) speakers learning English.
+        const r = await AI.json(`You are a pronunciation coach for Arabic speakers learning English. Write every Arabic field in clear Modern Standard Arabic (الفصحى).
 Target sentence: "${target}"
 Speech recognition heard the learner say: "${said}"
 Words that came out wrong or missing: ${wrong.map(o => o.w + (o.h ? ' (heard as "' + o.h + '")' : ' (not heard)')).join(', ')}.
@@ -1437,9 +1438,9 @@ Max 4 issues, short and practical.`);
     POD.stop();
     const P = podData();
     v.innerHTML = `<div class="card"><h2>🎙️ ${L('بودكاست SiteSpeak', 'SiteSpeak Podcast')}</h2>
-        <p class="muted small">${L('حلقات قصيرة بصوتين ولكنتين مختلفتين عن شغل مهندسي MEP: اسمع، تابع النص، شوف الترجمة لما تحتاجها، وجاوب على أسئلة الفهم في الآخر.', 'Short two-voice episodes about MEP work: listen, follow the transcript, check the translation when needed, then answer the questions.')}</p></div>
+        <p class="muted small">${L('حلقات قصيرة بصوتين ولكنتين مختلفتين عن عمل مهندسي MEP: استمع، وتابع النص، واطّلع على الترجمة عند الحاجة، ثم أجب عن أسئلة الفهم في النهاية.', 'Short two-voice episodes about MEP work: listen, follow the transcript, check the translation when needed, then answer the questions.')}</p></div>
       <div class="grid g2">${P.episodes.map(ep => { const r = (S.podcast || {})[ep.id] || {}; return `<button class="tile" data-ep="${ep.id}" style="text-align:start">
-        <div class="row between"><span class="small muted">🎙️ ${L('حلقة', 'Episode')} ${ep.n} · ${ep.level} · ${podMins(ep)} ${L('د', 'min')}</span><span class="small">${r.done ? '✅' + (r.quiz != null ? ' ' + r.quiz + '%' : '') : r.line ? '⏯️ ' + L('كمّل', 'Continue') : ''}</span></div>
+        <div class="row between"><span class="small muted">🎙️ ${L('حلقة', 'Episode')} ${ep.n} · ${ep.level} · ${podMins(ep)} ${L('د', 'min')}</span><span class="small">${r.done ? '✅' + (r.quiz != null ? ' ' + r.quiz + '%' : '') : r.line ? '⏯️ ' + L('تابع', 'Continue') : ''}</span></div>
         <b class="en" style="display:block;margin-top:4px">${esc(ep.title)}</b><div>${esc(ep.ar)}</div>
         <div class="small muted en">🎧 Sarah & ${esc(ep.guest)}</div></button>`; }).join('')}</div>`;
     $$('[data-ep]', v).forEach(b => b.onclick = () => podEpisode(v, P.episodes.find(e => e.id === b.dataset.ep)));
@@ -1477,7 +1478,7 @@ Max 4 issues, short and practical.`);
     };
     const finish = () => {
       POD.playing = false; keepAwake(false); rec.done = true; rec.line = 0; addXP(rec.heard ? 2 : 10); rec.heard = true; save(); paint();
-      toast('🎉 ' + L('خلصت الحلقة — جاوب على أسئلة الفهم', 'Episode finished — try the quiz'));
+      toast('🎉 ' + L('انتهت الحلقة — أجب عن أسئلة الفهم', 'Episode finished — try the quiz'));
       $('#pdQuiz', v).scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
     const playLine = () => {
@@ -1508,14 +1509,14 @@ Max 4 issues, short and practical.`);
   }
   /* ---------- Voice diary: a short weekly recording, kept on this device ---------- */
   const DIARY_PROMPTS = [
-    { en: 'Introduce yourself: your name, your job and the project you work on now.', ar: 'عرّف نفسك: اسمك، شغلك، والمشروع اللي شغال فيه دلوقتي.', help: ["My name is … and I'm a … engineer.", "Currently, I'm working on …", 'My main responsibility is …'] },
-    { en: 'What did you do on site this week? Describe two or three activities.', ar: 'عملت إيه في الموقع الأسبوع ده؟ اوصف نشاطين أو تلاتة.', help: ['This week, we finished …', 'We also started …', 'The next step is …'] },
-    { en: 'Explain a problem you had at work and how you solved it.', ar: 'اشرح مشكلة قابلتك في الشغل وحلّيتها إزاي.', help: ['The problem was that …', 'First, I checked …', 'In the end, we …'] },
-    { en: 'Describe a system you know well, for example chilled water or fire fighting.', ar: 'اوصف نظام انت عارفه كويس، زي المياه المبردة أو مكافحة الحريق.', help: ['The system consists of …', 'The water flows from … to …', 'The most important part is …'] },
-    { en: 'Give a short progress update, as if you were in a coordination meeting.', ar: 'ادّي تحديث قصير عن نسبة الإنجاز كأنك في اجتماع تنسيق.', help: ['Overall, we are … % complete.', 'We are on track / behind schedule because …', 'We need … by Thursday.'] },
+    { en: 'Introduce yourself: your name, your job and the project you work on now.', ar: 'عرّف بنفسك: اسمك، وعملك، والمشروع الذي تعمل فيه حالياً.', help: ["My name is … and I'm a … engineer.", "Currently, I'm working on …", 'My main responsibility is …'] },
+    { en: 'What did you do on site this week? Describe two or three activities.', ar: 'ماذا فعلتَ في الموقع هذا الأسبوع؟ صِف نشاطين أو ثلاثة.', help: ['This week, we finished …', 'We also started …', 'The next step is …'] },
+    { en: 'Explain a problem you had at work and how you solved it.', ar: 'اشرح مشكلة واجهتك في العمل وكيف حللتَها.', help: ['The problem was that …', 'First, I checked …', 'In the end, we …'] },
+    { en: 'Describe a system you know well, for example chilled water or fire fighting.', ar: 'صِف نظاماً تعرفه جيداً، مثل المياه المبرّدة أو مكافحة الحريق.', help: ['The system consists of …', 'The water flows from … to …', 'The most important part is …'] },
+    { en: 'Give a short progress update, as if you were in a coordination meeting.', ar: 'قدّم تحديثاً قصيراً عن نسبة الإنجاز كأنك في اجتماع تنسيق.', help: ['Overall, we are … % complete.', 'We are on track / behind schedule because …', 'We need … by Thursday.'] },
     { en: 'Explain one safety rule to a new worker on site.', ar: 'اشرح قاعدة سلامة واحدة لعامل جديد في الموقع.', help: ['Before you start, you must …', 'Never …', 'If you see …, tell your supervisor.'] },
-    { en: 'Talk about your goals for the next three months, at work and in English.', ar: 'اتكلم عن أهدافك للتلات شهور الجاية في الشغل وفي الإنجليزي.', help: ['In the next three months, I want to …', 'To do that, I will …', 'My biggest challenge is …'] },
-    { en: 'Answer an interview question: "Why should we hire you?"', ar: 'جاوب على سؤال مقابلة: "ليه نعيّنك؟"', help: ['I have … years of experience in …', 'For example, on my last project I …', 'I can bring …'] },
+    { en: 'Talk about your goals for the next three months, at work and in English.', ar: 'تحدّث عن أهدافك للأشهر الثلاثة القادمة في العمل وفي اللغة الإنجليزية.', help: ['In the next three months, I want to …', 'To do that, I will …', 'My biggest challenge is …'] },
+    { en: 'Answer an interview question: "Why should we hire you?"', ar: 'أجب عن سؤال مقابلة: "لماذا نعيّنك؟"', help: ['I have … years of experience in …', 'For example, on my last project I …', 'I can bring …'] },
   ];
   const DIARY = {
     db: null,
@@ -1549,26 +1550,26 @@ Max 4 issues, short and practical.`);
     const last = list[0], first = list[list.length - 1];
     const days = last ? dayDiff(last.day, today()) : null;
     v.innerHTML = `<div class="card"><h2>📼 ${L('يومياتي الصوتية', 'My voice diary')}</h2>
-        <p class="muted small">${L('سجّل دقيقة واحدة كل أسبوع وانت بتتكلم عن شغلك. بعد شهر اسمع أول تسجيل وآخر تسجيل… هتسمع الفرق بنفسك. التسجيلات بتتحفظ على الجهاز ده بس.', 'Record one minute a week about your work. After a month, compare your first and latest recordings. Recordings stay on this device only.')}</p>
-        ${last ? `<div class="small">${days === 0 ? '✅ ' + L('سجّلت النهارده', 'You recorded today') : days < 7 ? '✅ ' + L('آخر تسجيل من', 'Last recording') + ' ' + days + ' ' + L('يوم', 'days ago') : '⏰ ' + L('عدّى', 'It has been') + ' ' + days + ' ' + L('يوم من آخر تسجيل — سجّل النهارده', 'days — record today')}</div>` : ''}</div>
+        <p class="muted small">${L('سجّل دقيقة واحدة كل أسبوع وأنت تتحدث عن عملك. بعد شهر استمع إلى أول تسجيل وآخر تسجيل… وستسمع الفرق بنفسك. تُحفظ التسجيلات على هذا الجهاز فقط.', 'Record one minute a week about your work. After a month, compare your first and latest recordings. Recordings stay on this device only.')}</p>
+        ${last ? `<div class="small">${days === 0 ? '✅ ' + L('سجّلتَ اليوم', 'You recorded today') : days < 7 ? '✅ ' + L('آخر تسجيل قبل', 'Last recording') + ' ' + days + ' ' + L('يوم', 'days ago') : '⏰ ' + L('مضى', 'It has been') + ' ' + days + ' ' + L('يوماً على آخر تسجيل — سجّل اليوم', 'days — record today')}</div>` : ''}</div>
       <div class="card"><h3>🎯 ${L('موضوع الأسبوع', "This week's topic")}</h3>
         <p class="en" style="font-size:18px;font-weight:600;margin:6px 0">${esc(prompt.en)} ${say(prompt.en)}</p><p class="small muted" dir="rtl">${esc(prompt.ar)}</p>
-        <div class="small" style="margin:8px 0 4px">💡 ${L('جمل تساعدك تبدأ:', 'Starter phrases:')}</div>
+        <div class="small" style="margin:8px 0 4px">💡 ${L('جمل تساعدك على البدء:', 'Starter phrases:')}</div>
         <div>${prompt.help.map(h => `<div class="en small" style="padding:2px 0">• ${esc(h)}</div>`).join('')}</div>
         <div class="row" style="margin-top:14px;align-items:center;gap:12px">
           <button class="btn" id="dRec" ${storageOk ? '' : 'disabled'} style="min-width:150px">⏺️ ${L('ابدأ التسجيل', 'Start recording')}</button>
           <b class="en" id="dTime" style="font-size:20px">0:00</b><span class="small muted">/ 1:30</span></div>
-        <div id="dMsg" class="small" style="margin-top:8px">${storageOk ? '' : '⚠️ ' + L('الجهاز ده مش بيسمح بحفظ التسجيلات.', 'This device cannot store recordings.')}</div></div>
-      ${list.length >= 2 ? `<div class="card"><h3>📈 ${L('اسمع الفرق', 'Hear the difference')}</h3><div class="grid g2">
+        <div id="dMsg" class="small" style="margin-top:8px">${storageOk ? '' : '⚠️ ' + L('هذا الجهاز لا يسمح بحفظ التسجيلات.', 'This device cannot store recordings.')}</div></div>
+      ${list.length >= 2 ? `<div class="card"><h3>📈 ${L('استمع إلى الفرق', 'Hear the difference')}</h3><div class="grid g2">
         <div><div class="small muted">${L('أول تسجيل', 'First recording')} · ${esc(first.day)}</div><audio controls preload="none" data-id="${first.id}" style="width:100%"></audio></div>
         <div><div class="small muted">${L('آخر تسجيل', 'Latest recording')} · ${esc(last.day)}</div><audio controls preload="none" data-id="${last.id}" style="width:100%"></audio></div></div></div>` : ''}
       <div class="card"><h3>🗂️ ${L('تسجيلاتي', 'My recordings')} (${list.length})</h3>
         ${list.length ? list.map(e => `<div class="fixrow"><div class="row between" style="flex-wrap:nowrap"><span class="small"><b>${esc(e.day)}</b> · ${fmtSec(e.sec || 0)}</span><button class="btn ghost sm" data-del="${e.id}" title="${L('حذف', 'Delete')}">🗑️</button></div>
-          <div class="small en muted">${esc(e.prompt || '')}</div><audio controls preload="none" data-id="${e.id}" style="width:100%;margin-top:6px"></audio></div>`).join('') : `<p class="small muted">${L('لسه مفيش تسجيلات — ابدأ بأول واحد النهارده 💪', 'No recordings yet — make your first one today 💪')}</p>`}</div>`;
+          <div class="small en muted">${esc(e.prompt || '')}</div><audio controls preload="none" data-id="${e.id}" style="width:100%;margin-top:6px"></audio></div>`).join('') : `<p class="small muted">${L('لا توجد تسجيلات بعد — ابدأ بأول تسجيل اليوم 💪', 'No recordings yet — make your first one today 💪')}</p>`}</div>`;
     // attach audio sources
     const urls = [];
     $$('audio[data-id]', v).forEach(a => { const e = list.find(x => String(x.id) === a.dataset.id); if (e && e.blob) { const u = URL.createObjectURL(e.blob); urls.push(u); a.src = u; } });
-    $$('[data-del]', v).forEach(b => b.onclick = () => modal(L('حذف التسجيل', 'Delete recording'), `<p>${L('التسجيل ده هيتمسح نهائياً من الجهاز.', 'This recording will be deleted from this device.')}</p>`,
+    $$('[data-del]', v).forEach(b => b.onclick = () => modal(L('حذف التسجيل', 'Delete recording'), `<p>${L('سيُحذف هذا التسجيل نهائياً من الجهاز.', 'This recording will be deleted from this device.')}</p>`,
       [[L('رجوع', 'Back'), null, 'sec'], [L('احذف', 'Delete'), async () => { await DIARY.del(Number(b.dataset.del)); route(); }, 'danger']]));
     const btn = $('#dRec', v), tEl = $('#dTime', v), msg = $('#dMsg', v);
     btn.onclick = async () => {
@@ -1576,14 +1577,14 @@ Max 4 issues, short and practical.`);
       let stream;
       try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
       catch (e) {
-        msg.innerHTML = '⚠️ ' + L('مش قادر أوصل للميكروفون. اسمح للتطبيق باستخدام الميكروفون وبعدين اضغط تسجيل تاني.', 'Microphone not available. Allow microphone access, then try again.');
+        msg.innerHTML = '⚠️ ' + L('تعذّر الوصول إلى الميكروفون. اسمح للتطبيق باستخدام الميكروفون ثم اضغط «تسجيل» مرة أخرى.', 'Microphone not available. Allow microphone access, then try again.');
         // inside the Android app: trigger the app's own microphone permission prompt
         try { if (NATIVE && NATIVE.startListening) { NATIVE.startListening('en-US'); setTimeout(() => { try { NATIVE.stopListening(); } catch (x) { } }, 800); } } catch (x) { }
         return;
       }
       const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
       const mime = window.MediaRecorder ? types.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '' : null;
-      if (mime === null) { stream.getTracks().forEach(t => t.stop()); msg.textContent = '⚠️ ' + L('الجهاز ده مش بيدعم التسجيل.', 'Recording is not supported here.'); return; }
+      if (mime === null) { stream.getTracks().forEach(t => t.stop()); msg.textContent = '⚠️ ' + L('هذا الجهاز لا يدعم التسجيل.', 'Recording is not supported here.'); return; }
       const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined), chunks = [], t0 = Date.now();
       let cancelled = false;
       rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
@@ -1591,18 +1592,18 @@ Max 4 issues, short and practical.`);
         clearInterval(tick); stream.getTracks().forEach(t => t.stop()); diaryRec = null;
         if (cancelled) return;
         const sec = Math.round((Date.now() - t0) / 1000);
-        if (sec < 3 || !chunks.length) { msg.textContent = L('التسجيل قصير جداً — حاول تاني.', 'Too short — try again.'); btn.innerHTML = '⏺️ ' + L('ابدأ التسجيل', 'Start recording'); return; }
+        if (sec < 3 || !chunks.length) { msg.textContent = L('التسجيل قصير جداً — حاول مرة أخرى.', 'Too short — try again.'); btn.innerHTML = '⏺️ ' + L('ابدأ التسجيل', 'Start recording'); return; }
         const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' });
         await DIARY.add({ id: Date.now(), day: today(), sec, prompt: prompt.en, blob });
         if (!list.some(e => e.day === today())) addXP(15); else save();
         doneTask('speaking');
-        toast('📼 ' + L('اتحفظ التسجيل', 'Recording saved'));
+        toast('📼 ' + L('حُفظ التسجيل', 'Recording saved'));
         if (current === 'diary') route();
       };
       const tick = setInterval(() => { const s2 = (Date.now() - t0) / 1000; tEl.textContent = fmtSec(s2); if (s2 >= 90) diaryRec && diaryRec.stop(false); }, 250);
       diaryRec = { stop(cancel) { cancelled = !!cancel; try { rec.state !== 'inactive' && rec.stop(); } catch (e) { } } };
       rec.start(1000);
-      btn.innerHTML = '⏹️ ' + L('إيقاف وحفظ', 'Stop & save'); msg.textContent = '🔴 ' + L('بيسجّل… اتكلم بالإنجليزي عن الموضوع', 'Recording… speak in English about the topic');
+      btn.innerHTML = '⏹️ ' + L('إيقاف وحفظ', 'Stop & save'); msg.textContent = '🔴 ' + L('جارٍ التسجيل… تحدّث بالإنجليزية عن الموضوع', 'Recording… speak in English about the topic');
     };
   };
   /* ---------- Hands-free playlists ---------- */
@@ -1619,7 +1620,7 @@ Max 4 issues, short and practical.`);
     C.DIALOGUES.filter(d => d.id.startsWith('mep-')).forEach(d => src.push({ id: 'dlg-' + d.id, g: L('حوارات الموقع', 'Site dialogues'), name: d.ar, items: d.lines.map(l => ({ en: l[1], ar: l[2] })) }));
     ((window.PODCAST || {}).episodes || []).forEach(e => src.push({ id: 'pod-' + e.id, g: L('حلقات البودكاست', 'Podcast episodes'), name: e.n + '. ' + e.ar, items: e.lines.map(l => ({ en: l[1], ar: l[2] })) }));
     const hw = activeHard().map(([w]) => ({ en: w, ar: '' }));
-    if (hw.length) src.unshift({ id: 'hard', g: L('ليك انت', 'For you'), name: L('كلماتي الصعبة', 'My hard words') + ' (' + hw.length + ')', items: hw });
+    if (hw.length) src.unshift({ id: 'hard', g: L('خاص بك', 'For you'), name: L('كلماتي الصعبة', 'My hard words') + ' (' + hw.length + ')', items: hw });
     return src;
   }
   views.drive = v => {
@@ -1628,11 +1629,11 @@ Max 4 issues, short and practical.`);
     const cur = srcs.find(x => x.id === S.drive.src) || srcs.find(x => x.id === 'fast-' + (['A1', 'A2', 'B1', 'B2'].includes(level()) ? level() : 'B1')) || srcs[0];
     const groups = [...new Set(srcs.map(x => x.g))];
     v.innerHTML = `<div class="card"><h2>🎧 ${L('استماع حر', 'Hands-free listening')}</h2>
-        <p class="muted small">${L('اختار قائمة واضغط تشغيل: الجمل هتتقال ورا بعض لوحدها، والترجمة قدامك، ووقفة بعد كل جملة علشان ترددها. مناسب في العربية أو وانت ماشي. شغّل 🔁 فوق لو عايز كل جملة تتكرر أكتر من مرة.', 'Pick a list and press play: sentences play one after another with the translation and a pause to repeat. Turn on 🔁 to repeat each one.')}</p>
+        <p class="muted small">${L('اختر قائمة واضغط «تشغيل»: تُقرأ الجمل تلقائياً واحدة تلو الأخرى، والترجمة أمامك، مع وقفة بعد كل جملة لتردّدها. مناسب في السيارة أو أثناء المشي. فعّل 🔁 في الأعلى إن أردت أن تتكرر كل جملة أكثر من مرة.', 'Pick a list and press play: sentences play one after another with the translation and a pause to repeat. Turn on 🔁 to repeat each one.')}</p>
         <label>${L('القائمة', 'Playlist')}<select id="dvSrc">${groups.map(g => `<optgroup label="${esc(g)}">${srcs.filter(x => x.g === g).map(x => `<option value="${x.id}" ${x.id === cur.id ? 'selected' : ''}>${esc(x.name)} (${x.items.length})</option>`).join('')}</optgroup>`).join('')}</select></label>
         <div class="row small" style="margin-top:10px;gap:14px">
           <label class="row" style="gap:6px;margin:0;align-items:center"><input type="checkbox" id="dvShuf" ${S.drive.shuffle ? 'checked' : ''}> ${L('ترتيب عشوائي', 'Shuffle')}</label>
-          <label class="row" style="gap:6px;margin:0;align-items:center"><input type="checkbox" id="dvLoop" ${S.drive.loop !== false ? 'checked' : ''}> ${L('إعادة القائمة من الأول', 'Loop')}</label>
+          <label class="row" style="gap:6px;margin:0;align-items:center"><input type="checkbox" id="dvLoop" ${S.drive.loop !== false ? 'checked' : ''}> ${L('إعادة القائمة من البداية', 'Loop')}</label>
           <label class="row" style="gap:6px;margin:0;align-items:center">${L('السرعة', 'Speed')} <select id="dvRate" style="width:auto">${[0.75, 0.9, 1, 1.15].map(r => `<option value="${r}" ${r === (S.drive.rate || 1) ? 'selected' : ''}>${r}×</option>`).join('')}</select></label>
         </div></div>
       <div class="card" style="text-align:center">
@@ -1643,7 +1644,7 @@ Max 4 issues, short and practical.`);
         <div class="row" style="justify-content:center;gap:10px">
           <button class="btn sec" id="dvPrev">⏮</button><button class="btn" id="dvPlay" style="min-width:130px">▶️ ${L('تشغيل', 'Play')}</button><button class="btn sec" id="dvNext">⏭</button>
         </div>
-        <p class="small muted" style="margin:12px 0 0">💡 ${NATIVE && NATIVE.keepAwake ? L('الشاشة هتفضل منوّرة طول ما الاستماع شغال.', 'The screen stays on while playing.') : L('خلّي الشاشة مفتوحة وانت بتسمع — لو الموبايل قفل الشاشة ممكن الصوت يقف. (تطبيق 3.3 أو أحدث بيخلّيها منوّرة لوحده)', 'Keep the screen on while listening — the audio may stop if the phone locks.')}</p></div>`;
+        <p class="small muted" style="margin:12px 0 0">💡 ${NATIVE && NATIVE.keepAwake ? L('ستبقى الشاشة مضاءة طوال مدة الاستماع.', 'The screen stays on while playing.') : L('أبقِ الشاشة مفتوحة أثناء الاستماع — إذا أُقفلت الشاشة فقد يتوقف الصوت. (التطبيق 3.3 أو أحدث يُبقيها مضاءة تلقائياً)', 'Keep the screen on while listening — the audio may stop if the phone locks.')}</p></div>`;
     let list = cur.items.slice();
     const order = () => { list = cur.items.slice(); if (S.drive.shuffle) list.sort(() => Math.random() - .5); };
     order(); DRV.src = cur.id; DRV.i = Math.min(S.drive.src === cur.id ? (S.drive.i || 0) : 0, list.length - 1);
@@ -1665,7 +1666,7 @@ Max 4 issues, short and practical.`);
         setTimeout(() => {
           if (t !== DRV.token || !DRV.playing) return;
           if (DRV.i >= list.length - 1) {
-            if (S.drive.loop === false) { DRV.playing = false; keepAwake(false); paint(); toast('✅ ' + L('خلصت القائمة', 'Playlist finished')); addXP(5); return; }
+            if (S.drive.loop === false) { DRV.playing = false; keepAwake(false); paint(); toast('✅ ' + L('انتهت القائمة', 'Playlist finished')); addXP(5); return; }
             DRV.i = 0; addXP(5);
           } else DRV.i++;
           play();
@@ -1697,7 +1698,7 @@ Max 4 issues, short and practical.`);
       const pool = [...C.DIALOGUES.filter(d => LI(d.level) <= LI(level()) + 1).flatMap(d => d.lines.map(l => l[1])), ...C.BUSINESS.flatMap(b => b.phrases.map(p => p[0]))];
       let s = pick(pool, 1)[0];
       const draw = () => {
-        box.innerHTML = `<div class="card"><h2>🔁 Shadowing</h2><p class="muted small">${L('1) استمع. 2) كرّر بصوت عالٍ مقلداً الإيقاع. 3) قلها في المربع بميكروفون الكيبورد — المنصة تسمعك وتصحح لك الكلمات اللي نطقها محتاج تحسين.', '1) Listen 2) Repeat aloud 3) Say it into the box — you get corrected.')}</p>
+        box.innerHTML = `<div class="card"><h2>🔁 Shadowing</h2><p class="muted small">${L('1) استمع. 2) كرّر بصوت عالٍ مقلداً الإيقاع. 3) قلها في المربع بميكروفون لوحة المفاتيح — تستمع إليك المنصة وتصحّح لك الكلمات التي يحتاج نطقها إلى تحسين.', '1) Listen 2) Repeat aloud 3) Say it into the box — you get corrected.')}</p>
           <div class="flash" style="min-height:110px;cursor:default"><div class="en" style="font-size:22px;font-weight:600">${esc(s)}</div>${pa(s)}</div>
           <div class="row" style="margin-top:12px;justify-content:center"><button class="btn" id="sp">🔊 ${L('استمع', 'Listen')}</button><button class="btn sec" id="ss">🐢 0.7×</button><button class="btn ghost" id="sn">${L('جملة أخرى', 'Next')} ←</button></div>
           <div id="sres" style="margin-top:12px"></div></div>`;
@@ -1724,37 +1725,37 @@ Max 4 issues, short and practical.`);
     try { if (can && NATIVE.getReminder) r = Object.assign(r, JSON.parse(NATIVE.getReminder() || '{}')); } catch (e) { }
     const hhmm = String(r.h).padStart(2, '0') + ':' + String(r.m).padStart(2, '0');
     el.innerHTML = `<div class="card"><h2>⏰ ${L('التذكير اليومي', 'Daily reminder')}</h2>${can ? `
-        <p class="small muted">${L('إشعار على الموبايل في الوقت اللي تختاره علشان تحافظ على سلسلة أيامك 🔥 — ومش هيوصلك في اليوم اللي ذاكرت فيه خلاص.', 'A phone notification at your chosen time to keep your streak 🔥 — skipped on days you already studied.')}</p>
+        <p class="small muted">${L('إشعار على الهاتف في الوقت الذي تختاره لتحافظ على سلسلة أيامك 🔥 — ولن يصلك في اليوم الذي ذاكرتَ فيه.', 'A phone notification at your chosen time to keep your streak 🔥 — skipped on days you already studied.')}</p>
         <div class="row" style="align-items:center;flex-wrap:nowrap;gap:10px">
-          <label class="row" style="align-items:center;gap:6px;margin:0;flex-wrap:nowrap"><input type="checkbox" id="remOn" ${r.on ? 'checked' : ''} style="width:22px;height:22px"> ${L('شغّال', 'On')}</label>
+          <label class="row" style="align-items:center;gap:6px;margin:0;flex-wrap:nowrap"><input type="checkbox" id="remOn" ${r.on ? 'checked' : ''} style="width:22px;height:22px"> ${L('مفعّل', 'On')}</label>
           <input type="time" id="remT" value="${hhmm}" class="en" style="max-width:140px;direction:ltr" ${r.on ? '' : 'disabled'}>
         </div>
-        <div class="small" id="remS" style="margin-top:8px">${r.on ? '✅ ' + L('هيوصلك تذكير كل يوم الساعة', 'You will be reminded daily at') + ' <b class="en">' + hhmm + '</b>' : ''}</div>`
-      : `<p class="small muted">${L('التذكير اليومي متاح في تطبيق SiteSpeak على أندرويد (إصدار 3.1 أو أحدث). من الكمبيوتر تقدر تستخدم تذكير الموبايل.', 'The daily reminder is available in the SiteSpeak Android app (3.1+).')}</p>`}</div>`;
+        <div class="small" id="remS" style="margin-top:8px">${r.on ? '✅ ' + L('سيصلك تذكير يومياً في الساعة', 'You will be reminded daily at') + ' <b class="en">' + hhmm + '</b>' : ''}</div>`
+      : `<p class="small muted">${L('التذكير اليومي متاح في تطبيق SiteSpeak على أندرويد (الإصدار 3.1 أو أحدث). يمكنك الاعتماد على تذكير الهاتف.', 'The daily reminder is available in the SiteSpeak Android app (3.1+).')}</p>`}</div>`;
     if (!can) return;
     const apply = () => {
       const on = $('#remOn', el).checked, t = ($('#remT', el).value || '20:00').split(':');
       $('#remT', el).disabled = !on;
       try { NATIVE.setReminder(on, parseInt(t[0], 10) || 0, parseInt(t[1], 10) || 0); } catch (e) { }
-      $('#remS', el).innerHTML = on ? '✅ ' + L('هيوصلك تذكير كل يوم الساعة', 'You will be reminded daily at') + ' <b class="en">' + esc($('#remT', el).value) + '</b>' : '⏸️ ' + L('التذكير متوقف', 'Reminder off');
-      toast(on ? '⏰ ' + L('اتظبط التذكير', 'Reminder set') : L('اتوقف التذكير', 'Reminder off'));
+      $('#remS', el).innerHTML = on ? '✅ ' + L('سيصلك تذكير يومياً في الساعة', 'You will be reminded daily at') + ' <b class="en">' + esc($('#remT', el).value) + '</b>' : '⏸️ ' + L('التذكير متوقف', 'Reminder off');
+      toast(on ? '⏰ ' + L('ضُبط التذكير', 'Reminder set') : L('أُوقف التذكير', 'Reminder off'));
     };
     $('#remOn', el).onchange = apply; $('#remT', el).onchange = apply;
   }
   function syncCard(el) {
     if (!el) return;
     const code = SYNC.code;
-    const status = { on: '✅ ' + L('متزامن — أي تقدم هنا يظهر على جهازك التاني خلال دقيقة', 'Synced — progress shows on your other device within a minute'), connecting: '⏳ ' + L('جاري الاتصال…', 'Connecting…'), slow: '⚠️ ' + L('الاتصال بطيء — هيحاول تاني', 'Slow — will retry'), off: '⚠️ ' + L('مفيش اتصال — هيتزامن لما النت يرجع', 'Offline — will sync when back online') }[Store.cloud] || '';
+    const status = { on: '✅ ' + L('متزامن — يظهر أي تقدّم هنا على جهازك الآخر خلال دقيقة', 'Synced — progress shows on your other device within a minute'), connecting: '⏳ ' + L('جاري الاتصال…', 'Connecting…'), slow: '⚠️ ' + L('الاتصال بطيء — ستُعاد المحاولة', 'Slow — will retry'), off: '⚠️ ' + L('لا يوجد اتصال — ستتم المزامنة عند عودة الإنترنت', 'Offline — will sync when back online') }[Store.cloud] || '';
     el.innerHTML = code ? `<div class="card"><h2>🔄 ${L('المزامنة بين أجهزتك', 'Sync between your devices')}</h2>
-        <p>${L('الجهاز ده مربوط بكود المزامنة:', 'This device is linked with sync code:')}</p>
+        <p>${L('هذا الجهاز مرتبط برمز المزامنة:', 'This device is linked with sync code:')}</p>
         <div class="en" style="font-size:26px;font-weight:700;letter-spacing:2px;text-align:center;padding:10px;border:2px dashed var(--brand);border-radius:12px;direction:ltr">${esc(code)}</div>
-        <p class="small muted" style="margin-top:8px">${L('اكتب نفس الكود في الإعدادات على جهازك التاني (الموبايل أو الكمبيوتر) علشان يبقى تقدمك واحد. احتفظ بالكود لنفسك — أي حد معاه الكود يقدر يشوف تقدمك ويعدّله.', 'Enter the same code in Settings on your other device. Keep it private — anyone with it can see and change your progress.')}</p>
+        <p class="small muted" style="margin-top:8px">${L('اكتب الرمز نفسه في الإعدادات على جهازك الآخر (الهاتف أو الحاسوب) ليصبح تقدّمك واحداً. احتفظ بالرمز لنفسك — فمن يملكه يستطيع رؤية تقدّمك وتعديله.', 'Enter the same code in Settings on your other device. Keep it private — anyone with it can see and change your progress.')}</p>
         <div class="small">${status}</div>
-        <div class="row" style="margin-top:10px"><button class="btn sm" id="syNow">🔄 ${L('زامن الآن', 'Sync now')}</button><button class="btn sec sm" id="syCopy">📋 ${L('انسخ الكود', 'Copy code')}</button><button class="btn ghost sm" id="syOff">${L('إلغاء الربط على هذا الجهاز', 'Unlink this device')}</button></div></div>`
+        <div class="row" style="margin-top:10px"><button class="btn sm" id="syNow">🔄 ${L('زامِن الآن', 'Sync now')}</button><button class="btn sec sm" id="syCopy">📋 ${L('انسخ الرمز', 'Copy code')}</button><button class="btn ghost sm" id="syOff">${L('إلغاء الربط على هذا الجهاز', 'Unlink this device')}</button></div></div>`
       : `<div class="card"><h2>🔄 ${L('المزامنة بين أجهزتك', 'Sync between your devices')}</h2>
-        <p>${L('خلّي تقدمك واحد على الموبايل والكمبيوتر، ومحفوظ لو غيّرت الجهاز أو مسحت التطبيق — من غير إيميل ولا باسورد، بكود مزامنة خاص بيك.', 'One progress on phone and computer, safe if you change device — no email or password, just a private sync code.')}</p>
-        <button class="btn" id="syNew">✨ ${L('إنشاء كود مزامنة', 'Create a sync code')}</button>
-        <p class="small muted" style="margin:14px 0 6px">${L('عندك كود من جهاز تاني؟ اكتبه هنا:', 'Have a code from another device? Enter it here:')}</p>
+        <p>${L('اجعل تقدّمك واحداً على الهاتف والحاسوب، ومحفوظاً إذا غيّرت الجهاز أو حذفت التطبيق — دون بريد إلكتروني أو كلمة مرور، برمز مزامنة خاص بك.', 'One progress on phone and computer, safe if you change device — no email or password, just a private sync code.')}</p>
+        <button class="btn" id="syNew">✨ ${L('إنشاء رمز مزامنة', 'Create a sync code')}</button>
+        <p class="small muted" style="margin:14px 0 6px">${L('هل لديك رمز من جهاز آخر؟ اكتبه هنا:', 'Have a code from another device? Enter it here:')}</p>
         <div class="row" style="flex-wrap:nowrap"><input id="syIn" class="en" placeholder="XXXX-XXXX-XXXX" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" style="flex:1;min-width:0;text-transform:uppercase;letter-spacing:1px;direction:ltr"><button class="btn sec" id="syLink">🔗 ${L('اربط', 'Link')}</button></div></div>`;
     const busy = (b, on) => { if (b) { b.disabled = on; b.style.opacity = on ? .6 : 1; } };
     if (!code) {
@@ -1762,25 +1763,25 @@ Max 4 issues, short and practical.`);
         busy(e.target, true);
         const c = SYNC.newCode(); SYNC.setCode(c);
         const ok = await Store.connectCode(c); if (ok) await Store.flush();
-        toast(ok ? '✅ ' + L('اتعمل كود المزامنة واتحفظ تقدمك', 'Sync code created and progress saved') : '⚠️ ' + L('اتعمل الكود — هيتحفظ التقدم أول ما النت يرجع', 'Code created — will save when online'));
+        toast(ok ? '✅ ' + L('أُنشئ رمز المزامنة وحُفظ تقدّمك', 'Sync code created and progress saved') : '⚠️ ' + L('أُنشئ الرمز — سيُحفظ التقدّم فور عودة الإنترنت', 'Code created — will save when online'));
         route();
       };
       $('#syLink', el).onclick = async e => {
         const c = SYNC.clean($('#syIn', el).value);
-        if (!c) { toast(L('الكود 12 حرف ورقم، زي: AB12-CD34-EF56', 'The code has 12 letters/digits, e.g. AB12-CD34-EF56')); return; }
+        if (!c) { toast(L('يتكون الرمز من 12 حرفاً ورقماً، مثل: AB12-CD34-EF56', 'The code has 12 letters/digits, e.g. AB12-CD34-EF56')); return; }
         busy(e.target, true);
         try {
           const snap = await SYNC.ref(c).get();
-          if (!snap.exists) { toast('❌ ' + L('الكود ده مش موجود — اتأكد منه من جهازك التاني', 'Code not found — check it on your other device')); busy(e.target, false); return; }
-        } catch (err) { toast('⚠️ ' + L('مفيش اتصال بالإنترنت — حاول تاني', 'No connection — try again')); busy(e.target, false); return; }
+          if (!snap.exists) { toast('❌ ' + L('هذا الرمز غير موجود — تحقّق منه على جهازك الآخر', 'Code not found — check it on your other device')); busy(e.target, false); return; }
+        } catch (err) { toast('⚠️ ' + L('لا يوجد اتصال بالإنترنت — حاول مرة أخرى', 'No connection — try again')); busy(e.target, false); return; }
         SYNC.setCode(c); await Store.connectCode(c); await Store.flush();
-        toast('✅ ' + L('اتربط الجهاز — تقدمك من الجهازين اتدمج', 'Linked — progress from both devices merged'));
+        toast('✅ ' + L('رُبط الجهاز — ودُمج تقدّمك من الجهازين', 'Linked — progress from both devices merged'));
         renderShell(); route();
       };
     } else {
-      $('#syNow', el).onclick = async e => { busy(e.target, true); await Store.pull(); clearTimeout(Store.timer); Store.timer = null; await Store.flush(); toast(Store.cloud === 'on' ? '✅ ' + L('تمت المزامنة', 'Synced') : '⚠️ ' + L('مفيش اتصال — هيتزامن لما النت يرجع', 'Offline — will sync later')); renderShell(); route(); };
-      $('#syCopy', el).onclick = async () => { try { await navigator.clipboard.writeText(code); toast('📋 ' + L('اتنسخ الكود', 'Code copied')); } catch (e) { modal(L('كود المزامنة', 'Sync code'), `<p class="en" style="font-size:24px;font-weight:700;text-align:center;direction:ltr">${esc(code)}</p>`); } };
-      $('#syOff', el).onclick = () => modal(L('إلغاء الربط', 'Unlink'), `<p>${L('الجهاز ده هيبطّل يزامن. تقدمك هيفضل محفوظ عليه، وعلى الكود في السحابة. تقدر تربطه تاني بنفس الكود في أي وقت.', 'This device stops syncing. Progress stays here and in the cloud; you can relink with the same code anytime.')}</p>`, [[L('رجوع', 'Back'), null, 'sec'], [L('إلغاء الربط', 'Unlink'), () => { SYNC.setCode(''); Store.ref = null; Store.cloud = 'signin'; route(); }, 'danger']]);
+      $('#syNow', el).onclick = async e => { busy(e.target, true); await Store.pull(); clearTimeout(Store.timer); Store.timer = null; await Store.flush(); toast(Store.cloud === 'on' ? '✅ ' + L('تمت المزامنة', 'Synced') : '⚠️ ' + L('لا يوجد اتصال — ستتم المزامنة عند عودة الإنترنت', 'Offline — will sync later')); renderShell(); route(); };
+      $('#syCopy', el).onclick = async () => { try { await navigator.clipboard.writeText(code); toast('📋 ' + L('نُسخ الرمز', 'Code copied')); } catch (e) { modal(L('رمز المزامنة', 'Sync code'), `<p class="en" style="font-size:24px;font-weight:700;text-align:center;direction:ltr">${esc(code)}</p>`); } };
+      $('#syOff', el).onclick = () => modal(L('إلغاء الربط', 'Unlink'), `<p>${L('سيتوقف هذا الجهاز عن المزامنة. سيبقى تقدّمك محفوظاً عليه وعلى الرمز في السحابة، ويمكنك ربطه مجدداً بالرمز نفسه في أي وقت.', 'This device stops syncing. Progress stays here and in the cloud; you can relink with the same code anytime.')}</p>`, [[L('رجوع', 'Back'), null, 'sec'], [L('إلغاء الربط', 'Unlink'), () => { SYNC.setCode(''); Store.ref = null; Store.cloud = 'signin'; route(); }, 'danger']]);
     }
   }
   function hardWordsView(box) {
@@ -1789,15 +1790,15 @@ Max 4 issues, short and practical.`);
     if (tab) tab.textContent = '🎯 ' + L('كلماتي الصعبة', 'My hard words') + (list.length ? ' (' + list.length + ')' : '');
     if (!list.length) {
       box.innerHTML = `<div class="card"><h2>🎯 ${L('كلماتي الصعبة', 'My hard words')}</h2>
-        <p>${mastered ? '🏆 ' + L('رائع! لا توجد كلمات صعبة حالياً — أتقنت', 'Great! No hard words right now — mastered') + ' ' + mastered + ' ' + L('كلمة.', 'words.') : L('لسه مفيش كلمات هنا. كل كلمة تنطقها غلط في أي تمرين نطق (Shadowing، بلوكات الكلام، المحادثة…) هتتجمع هنا تلقائياً علشان تتدرب عليها.', 'No words yet. Every word you mispronounce in any speaking exercise is collected here for practice.')}</p>
+        <p>${mastered ? '🏆 ' + L('رائع! لا توجد كلمات صعبة حالياً — أتقنتَ', 'Great! No hard words right now — mastered') + ' ' + mastered + ' ' + L('كلمة.', 'words.') : L('لا توجد كلمات هنا بعد. كل كلمة تخطئ في نطقها في أي تمرين نطق (Shadowing، بلوكات الكلام، المحادثة…) ستُجمع هنا تلقائياً لتتدرّب عليها.', 'No words yet. Every word you mispronounce in any speaking exercise is collected here for practice.')}</p>
         <button class="btn" id="hwGo">🔁 ${L('ابدأ Shadowing', 'Start shadowing')}</button></div>`;
       $('#hwGo', box).onclick = () => { pronTab = 'shadow'; route(); };
       return;
     }
     box.innerHTML = `<div class="card"><div class="row between"><h2>🎯 ${L('كلماتي الصعبة', 'My hard words')}</h2><button class="btn" id="hwDrill">🎤 ${L('تدرّب عليها', 'Practice them')}</button></div>
-        <p class="small muted">${L('كلمات خرجت غلط في تمارين النطق. قل الكلمة صح 3 مرات متتالية لتنتقل إلى "أتقنتها".', 'Words that came out wrong. Say a word right 3 times in a row to master it.')}${mastered ? ' · 🏆 ' + L('أتقنت', 'Mastered') + ': ' + mastered : ''}</p>
+        <p class="small muted">${L('كلمات نُطقت خطأً في تمارين النطق. انطق الكلمة صحيحة 3 مرات متتالية لتنتقل إلى «أتقنتها».', 'Words that came out wrong. Say a word right 3 times in a row to master it.')}${mastered ? ' · 🏆 ' + L('أتقنت', 'Mastered') + ': ' + mastered : ''}</p>
         ${list.slice(0, 30).map(([w, r]) => `<div class="fixrow"><div class="row between" style="flex-wrap:nowrap">
-          <span><b class="en">${esc(w)}</b> <span class="small muted">· ${L('أخطأت', 'missed')} ${r.miss}×${r.heard ? ' · ' + L('سُمعت', 'heard') + ' <span class="en">' + esc(r.heard) + '</span>' : ''}</span></span>
+          <span><b class="en">${esc(w)}</b> <span class="small muted">· ${L('أخطأتَ', 'missed')} ${r.miss}×${r.heard ? ' · ' + L('سُمعت', 'heard') + ' <span class="en">' + esc(r.heard) + '</span>' : ''}</span></span>
           <span class="row" style="gap:4px;flex-wrap:nowrap"><span class="small" title="${L('مرات صحيحة متتالية', 'correct in a row')}">${'●'.repeat(r.ok)}${'○'.repeat(3 - r.ok)}</span><button class="speak" data-say="${esc(w)}">🔊</button><button class="speak" data-slow="${esc(w)}">🐢</button></span></div>${pa(w)}</div>`).join('')}</div>`;
     $$('[data-slow]', box).forEach(b => b.onclick = e => { e.stopPropagation(); TTS.speak(b.dataset.slow, { rate: 0.6 }); });
     $('#hwDrill', box).onclick = () => hardDrill(box, list.slice(0, 10).map(x => x[0]));
@@ -1805,7 +1806,7 @@ Max 4 issues, short and practical.`);
   function hardDrill(box, words) {
     let i = 0;
     const draw = () => {
-      if (i >= words.length) { toast('✅ ' + L('خلصت جولة التدريب', 'Round complete')); hardWordsView(box); return; }
+      if (i >= words.length) { toast('✅ ' + L('انتهت جولة التدريب', 'Round complete')); hardWordsView(box); return; }
       const w = words[i], r = hardWords()[w] || { ok: 0 };
       box.innerHTML = `<div class="card"><div class="row between"><h2>🎯 ${i + 1} / ${words.length}</h2><button class="btn ghost sm" id="hdBack">← ${L('القائمة', 'List')}</button></div>
         <div class="flash" style="min-height:110px;cursor:default"><div class="en" style="font-size:30px;font-weight:700">${esc(w)}</div>${pa(w)}<div class="small" style="margin-top:6px">${'●'.repeat(r.ok || 0)}${'○'.repeat(3 - (r.ok || 0))}</div></div>
@@ -1874,20 +1875,20 @@ Return ONLY JSON: {"title":"...","text":"...","questions":[{"q":"...","options":
   /* ---------- Speaking blocks: short starters to open a question or an answer ---------- */
   const BLOCKS = [
     { k: 'me', ic: '🙋', ar: 'بدايات عن نفسك', en: 'I will / I can\'t…', items: [
-      ['I will ___.', 'هـ___ / سوف ___ (قرار أو وعد)', 'آي وِل', 'I will call you tomorrow.', 'للقرار اللي بتاخده دلوقتي أو وعد. المختصر: I\'ll'],
+      ['I will ___.', 'هـ___ / سوف ___ (قرار أو وعد)', 'آي وِل', 'I will call you tomorrow.', 'لقرار تتخذه الآن أو لوعد. المختصر: I\'ll'],
       ['I won\'t ___.', 'مش هـ___', 'آي وونت', 'I won\'t be late again.', 'نفي will = will not'],
-      ['I\'m going to ___.', 'ناوي / هـ___ (خطة)', 'آيم جوينج تو', 'I\'m going to visit the site on Monday.', 'لخطة متفق عليها من قبل، عكس will اللي قرار لحظي'],
+      ['I\'m going to ___.', 'ناوي / هـ___ (خطة)', 'آيم جوينج تو', 'I\'m going to visit the site on Monday.', 'لخطة متفق عليها مسبقاً، بخلاف will التي تعبّر عن قرار لحظي'],
       ['I can ___.', 'أقدر ___', 'آي كان', 'I can finish it today.', ''],
-      ['I can\'t ___.', 'مش قادر / مقدرش ___', 'آي كانْت', 'I can\'t find the drawing.', 'انطقها طويلة «كانْت» عشان تتفرق عن can'],
+      ['I can\'t ___.', 'مش قادر / مقدرش ___', 'آي كانْت', 'I can\'t find the drawing.', 'انطقها ممدودة «كانْت» لتتميّز عن can'],
       ['I could ___.', 'ممكن أـ___ (اقتراح) / كنت أقدر', 'آي كُد', 'I could send it by email.', ''],
       ['I may ___.', 'يمكن أـ___ (احتمال)', 'آي مِي', 'I may need your help.', 'احتمال تقريباً ٥٠٪'],
       ['I might ___.', 'وارد أـ___ (احتمال أضعف)', 'آي مايت', 'I might be a little late.', 'احتمال أقل من may'],
-      ['I have to ___.', 'لازم أـ___ (ظرف أو أوامر)', 'آي هاف تو', 'I have to submit the report today.', 'الإلزام من بره: الشغل، المدير، القانون'],
-      ['I don\'t have to ___.', 'مش لازم أـ___', 'آي دونت هاف تو', 'I don\'t have to come on Friday.', 'معناها مش مطلوب، مش معناها ممنوع'],
+      ['I have to ___.', 'لازم أـ___ (ظرف أو أوامر)', 'آي هاف تو', 'I have to submit the report today.', 'الإلزام من الخارج: العمل، المدير، القانون'],
+      ['I don\'t have to ___.', 'مش لازم أـ___', 'آي دونت هاف تو', 'I don\'t have to come on Friday.', 'معناها غير مطلوب، وليس معناها ممنوعاً'],
       ['I must ___.', 'لازم أـ___ (من نفسي / رسمي)', 'آي ماست', 'I must check the pressure first.', 'أقوى من have to وغالباً من قناعتك'],
       ['I should ___.', 'المفروض أـ___ (نصيحة)', 'آي شُد', 'I should ask the consultant.', ''],
       ['I need to ___.', 'محتاج أـ___', 'آي نيد تو', 'I need to talk to you.', ''],
-      ['I want to ___.', 'عايز أـ___', 'آي وونت تو', 'I want to improve my English.', 'في الكلام السريع بتتقال wanna'],
+      ['I want to ___.', 'عايز أـ___', 'آي وونت تو', 'I want to improve my English.', 'في الكلام السريع تُنطق wanna'],
       ['I\'d like to ___.', 'أحب أـ___ (مؤدبة)', 'آيد لايك تو', 'I\'d like to ask a question.', 'أكثر أدباً من I want to — استخدمها مع المدير والعميل'],
       ['I\'d rather ___.', 'أفضّل أـ___', 'آيد راذَر', 'I\'d rather start early.', 'بعدها فعل من غير to'],
       ['I\'m trying to ___.', 'بحاول أـ___', 'آيم ترايِنج تو', 'I\'m trying to fix the problem.', ''],
@@ -1911,7 +1912,7 @@ Return ONLY JSON: {"title":"...","text":"...","questions":[{"q":"...","options":
       ['Are you going to ___?', 'ناوي تـ___؟', 'آر يو جوينج تو', 'Are you going to approve it?', ''],
       ['Do you want me to ___?', 'عايزني أـ___؟', 'دو يو وونت مي تو', 'Do you want me to call him?', '']] },
     { k: 'askmore', ic: '🙋‍♂️', ar: 'أسئلة أكتر', en: 'More questions', items: [
-      ['Can I have ___?', 'ممكن آخد ___؟ / ممكن تديني ___؟', 'كان آي هاڤ', 'Can I have a copy of the report?', 'أشهر طريقة تطلب بيها حاجة في محل أو مطعم أو شغل'],
+      ['Can I have ___?', 'ممكن آخد ___؟ / ممكن تديني ___؟', 'كان آي هاڤ', 'Can I have a copy of the report?', 'أشهر طريقة لطلب شيء في متجر أو مطعم أو عمل'],
       ['Can I get ___?', 'ممكن آخد ___؟ (عامية أكتر)', 'كان آي جِت', 'Can I get a coffee, please?', ''],
       ['Could you give me ___?', 'ممكن تديني ___؟', 'كُد يو جِڤ مي', 'Could you give me five minutes?', ''],
       ['Could you help me with ___?', 'ممكن تساعدني في ___؟', 'كُد يو هِلپ مي وِذ', 'Could you help me with this form?', ''],
@@ -1939,7 +1940,7 @@ Return ONLY JSON: {"title":"...","text":"...","questions":[{"q":"...","options":
       ['Of course.', 'طبعاً.', 'أوف كورس', 'A: Can I have a copy? — B: Of course.', ''],
       ['Absolutely.', 'أكيد جداً.', 'أبسولوتلي', 'A: Is it important? — B: Absolutely.', ''],
       ['Yes, I can.', 'أيوه أقدر.', 'يِس، آي كان', 'A: Can you finish today? — B: Yes, I can.', ''],
-      ['Yes, I have.', 'أيوه، عملت.', 'يِس، آي هاڤ', 'A: Have you checked it? — B: Yes, I have.', 'الرد القصير بيكرر نفس الفعل المساعد اللي في السؤال'],
+      ['Yes, I have.', 'أيوه، عملت.', 'يِس، آي هاڤ', 'A: Have you checked it? — B: Yes, I have.', 'الرد القصير يكرر الفعل المساعد نفسه الموجود في السؤال'],
       ['Yes, I did.', 'أيوه، عملت.', 'يِس، آي دِد', 'A: Did you send it? — B: Yes, I did.', ''],
       ['Go ahead.', 'اتفضل.', 'جو أهِد', 'A: Can I ask something? — B: Go ahead.', ''],
       ['Not at all.', 'خالص (مش ممانع).', 'نوت أت أول', 'A: Do you mind if I sit here? — B: Not at all.', 'الرد بالموافقة على Do you mind'],
@@ -2042,7 +2043,7 @@ Return ONLY JSON: {"title":"...","text":"...","questions":[{"q":"...","options":
       const items = showFav ? ALL_BLOCKS.filter(b => B.fav[b.id]) : BLOCKS.find(g => g.k === blkCat).items;
       body.innerHTML = `<div class="tabs">${BLOCKS.map(g => `<button class="tab ${blkCat === g.k ? 'on' : ''}" data-bc="${g.k}">${g.ic} ${L(g.ar, g.en)}</button>`).join('')}<button class="tab ${showFav ? 'on' : ''}" data-bc="fav">⭐ ${L('المفضلة', 'Favourites')}</button></div>
         ${items.length ? items.map(b => `<div class="card" style="padding:12px"><div class="row between" style="align-items:flex-start"><div>${blockHTML(b)}</div><div class="row" style="gap:4px"><button class="btn sm ghost" data-fav="${b.id}" title="fav">${B.fav[b.id] ? '⭐' : '☆'}</button><button class="btn sm ${B.known[b.id] ? 'sec' : ''}" data-kn="${b.id}">${B.known[b.id] ? '✅ ' + L('محفوظ', 'Known') : L('حفظته', 'Got it')}</button></div></div>
-          <div class="info small en" style="margin-top:8px">▶ ${esc(b.ex)} ${say(b.ex)} <button class="speak" data-slow="${esc(b.ex)}">🐢</button>${bxa(b.ex)}</div>${b.note ? `<div class="small muted" style="margin-top:6px">💡 ${esc(b.note)}</div>` : ''}</div>`).join('') : `<div class="note">${L('اضغط ☆ على أي بلوك عشان يتحفظ هنا.', 'Tap ☆ on a block to keep it here.')}</div>`}`;
+          <div class="info small en" style="margin-top:8px">▶ ${esc(b.ex)} ${say(b.ex)} <button class="speak" data-slow="${esc(b.ex)}">🐢</button>${bxa(b.ex)}</div>${b.note ? `<div class="small muted" style="margin-top:6px">💡 ${esc(b.note)}</div>` : ''}</div>`).join('') : `<div class="note">${L('اضغط ☆ على أي بلوك ليُحفظ هنا.', 'Tap ☆ on a block to keep it here.')}</div>`}`;
       $$('[data-bc]', body).forEach(b => b.onclick = () => { blkCat = b.dataset.bc; route(); });
       $$('[data-fav]', body).forEach(b => b.onclick = () => { const id = b.dataset.fav; if (B.fav[id]) delete B.fav[id]; else B.fav[id] = 1; save(); route(); });
       $$('[data-kn]', body).forEach(b => b.onclick = () => { const id = b.dataset.kn; if (B.known[id]) delete B.known[id]; else { B.known[id] = today(); addXP(2); } save(); route(); });
@@ -2063,7 +2064,7 @@ Return ONLY JSON: {"title":"...","text":"...","questions":[{"q":"...","options":
           <div class="row" style="justify-content:center;margin-top:14px" id="bBtns"><button class="btn" id="bFlip">🔄 ${L('اقلب', 'Flip')}</button></div></div>`;
         $('#bFlip', body).onclick = () => {
           $('#bBack', body).style.display = ''; TTS.speak(b.en.replace('___', ''));
-          $('#bBtns', body).innerHTML = `<button class="btn sec" id="bNo">😕 ${L('لسه', 'Not yet')}</button><button class="btn" id="bYes">✅ ${L('عرفتها', 'I knew it')}</button>`;
+          $('#bBtns', body).innerHTML = `<button class="btn sec" id="bNo">😕 ${L('ليس بعد', 'Not yet')}</button><button class="btn" id="bYes">✅ ${L('عرفتها', 'I knew it')}</button>`;
           $('#bYes', body).onclick = () => { right++; B.known[b.id] = B.known[b.id] || today(); save(); i++; card(); };
           $('#bNo', body).onclick = () => { delete B.known[b.id]; save(); i++; card(); };
         };
@@ -2072,7 +2073,7 @@ Return ONLY JSON: {"title":"...","text":"...","questions":[{"q":"...","options":
     } else {
       body.innerHTML = `${aiNote()}<div class="card"><h3>🛠️ ${L('اختار بلوك وكمّله بفكرتك', 'Pick a block and finish it')}</h3>
         <label>${L('البلوك', 'Block')}<select id="bSel" class="en" dir="ltr">${BLOCKS.map(g => `<optgroup label="${esc(L(g.ar, g.en))}">${g.items.map(b => `<option value="${b.id}">${esc(b.en)}</option>`).join('')}</optgroup>`).join('')}</select></label>
-        <label style="display:block;margin-top:8px">${L('فكرتك (بالعربي أو بالإنجليزي)', 'Your idea (Arabic or English)')}<textarea id="bIdea" rows="2" placeholder="${L('مثال: عايز أسأل المورد امتى هيوصل التشيلر', 'e.g. ask the supplier when the chiller arrives')}"></textarea></label>
+        <label style="display:block;margin-top:8px">${L('فكرتك (بالعربي أو بالإنجليزي)', 'Your idea (Arabic or English)')}<textarea id="bIdea" rows="2" placeholder="${L('مثال: أريد أن أسأل المورّد متى سيصل التشيلر', 'e.g. ask the supplier when the chiller arrives')}"></textarea></label>
         <div class="row" style="margin-top:10px"><button class="btn" id="bMake" ${AI.ok() ? '' : 'disabled'}>✨ ${L('كوّن الجملة', 'Build it')}</button></div><div id="bOut" style="margin-top:10px"></div></div>`;
       $('#bMake', body).onclick = async () => {
         const b = ALL_BLOCKS.find(x => x.id === $('#bSel', body).value), idea = $('#bIdea', body).value.trim(), out = $('#bOut', body);
@@ -2124,10 +2125,10 @@ Return ONLY JSON: {"title":"...","text":"...","questions":[{"q":"...","options":
       <div class="card"><h3>📥 ${L('حوّل فيديو لدرس', 'Turn a video into a lesson')}</h3>
         <label>${L('رابط الفيديو (اختياري)', 'Video link (optional)')}<input type="url" id="vUrl" class="en" dir="ltr" placeholder="https://youtube.com/… or https://vt.tiktok.com/…"></label>
         <label style="margin-top:8px;display:block">${L('النص المكتوب للفيديو (الترجمة / Transcript)', 'Transcript')}<textarea id="vTx" class="en" dir="ltr" rows="6" placeholder="Paste the English transcript or captions here…"></textarea></label>
-        <details class="small" style="margin-top:6px"><summary>${L('إزاي أجيب النص؟', 'How do I get the transcript?')}</summary><ul>
+        <details class="small" style="margin-top:6px"><summary>${L('كيف أحصل على النص؟', 'How do I get the transcript?')}</summary><ul>
           <li><b>YouTube:</b> ${L('تحت الفيديو اضغط «المزيد» ← «عرض النص» (Show transcript)، حدّد النص وانسخه.', 'Under the video: More → Show transcript, then copy.')}</li>
           <li><b>TikTok / Reels:</b> ${L('شغّل الترجمة (CC) واكتب أو انسخ الجمل، أو استخدم الإملاء الصوتي في لوحة المفاتيح وأنت مشغّل الفيديو.', 'Turn on captions and copy or dictate the lines.')}</li>
-          <li>${L('مفيش نص؟ اكتب موضوع الفيديو بس، والمدرس يكتب سكريبت قصير بنفس الأسلوب.', 'No transcript? Just type the topic and the tutor writes a short clip-style script.')}</li></ul></details>
+          <li>${L('لا يوجد نص؟ اكتب موضوع الفيديو فقط، وسيكتب المدرس نصاً قصيراً بالأسلوب نفسه.', 'No transcript? Just type the topic and the tutor writes a short clip-style script.')}</li></ul></details>
         <div class="row" style="margin-top:10px"><select id="vLv" style="width:auto">${LV.map(l => `<option ${l === level() ? 'selected' : ''}>${l}</option>`).join('')}</select>
           <button class="btn" id="vGo" ${AI.ok() ? '' : 'disabled'}>🎓 ${L('حوّله لدرس', 'Make lesson')}</button>
           <button class="btn sec" id="vGen" ${AI.ok() ? '' : 'disabled'}>🎞️ ${L('ما عنديش نص — اكتب سكريبت', 'No transcript — write a script')}</button></div>
@@ -2235,7 +2236,7 @@ Rules: max 25 lines (choose the most useful if longer), 8–10 vocab chosen for 
       } else if (vidTab === 'talk') {
         chatUI(body, {
           title: L('ناقش الفيديو مع Emma', 'Discuss the video with Emma'), kind: 'tutor', mode: 'correct',
-          intro: L('المدرس شاف نص الفيديو. هيسألك عنه ويخليك تستخدم كلماته الجديدة.', 'The tutor knows the transcript and will ask you about it.'),
+          intro: L('اطّلع المدرس على نص الفيديو، وسيسألك عنه ويجعلك تستخدم كلماته الجديدة.', 'The tutor knows the transcript and will ask you about it.'),
           system: `You are "Emma", a friendly English tutor. The learner just watched a short video titled "${x.title}". Transcript:\n${x.lines.map(l => l.en).join(' ').slice(0, 3000)}\nKey words to recycle: ${x.vocab.map(w => w.en).join(', ')}.\nDiscuss the video naturally: ask what they understood, their opinion, and how it relates to their own work or life. Encourage them to use the key words.`,
           onEval: () => { S.stats.conversations++; save(); }
         });
@@ -2265,7 +2266,7 @@ Rules: max 25 lines (choose the most useful if longer), 8–10 vocab chosen for 
       case 'ar2en': return `Translate this Arabic text into natural, accurate English (use correct construction/MEP terminology when relevant). Give the translation, then "ملاحظات:" with up to 3 Arabic notes on tricky terms. ${fmt}\n\nTEXT:\n${text}`;
       case 'en2ar': return `Translate this English text into clear Modern Standard Arabic, keeping technical terms accurate (add the English term in brackets where useful). ${fmt}\n\nTEXT:\n${text}`;
       case 'email': return `${who} Write a clear, professional English email (with Subject line) from these notes (which may be in Arabic or English). Then add "شرح:" with 3 short Arabic notes on the key phrases used. ${fmt}\n\nNOTES:\n${text}`;
-      case 'pa': return `Write the pronunciation of this English text in Arabic letters for an Egyptian/Arabic speaker, line by line: first the English line, then on the next line the Arabic-letter pronunciation with short-vowel diacritics where helpful. Use this convention: پ = P, ڤ = V, چ = hard G, ج = J, ث = th as in think, ذ = th as in this, تش = ch. Put the stressed syllable of long words in [brackets]. Plain text only.\n\nTEXT:\n${text}`;
+      case 'pa': return `Write the pronunciation of this English text in Arabic letters for an Arabic speaker, line by line: first the English line, then on the next line the Arabic-letter pronunciation with short-vowel diacritics where helpful. Use this convention: پ = P, ڤ = V, چ = hard G, ج = J, ث = th as in think, ذ = th as in this, تش = ch. Put the stressed syllable of long words in [brackets]. Plain text only.\n\nTEXT:\n${text}`;
       default: return `${who} Write a concise professional report paragraph (progress/technical report style, passive voice where natural) from these notes. Then "شرح:" with 3 short Arabic notes. ${fmt}\n\nNOTES:\n${text}`;
     }
   }
@@ -2537,7 +2538,7 @@ ${L('نقاط الضعف', 'Weak points')}: ${weakSkills().join('، ') || '—'}
     if (AI.ok()) {
       const rt = $('#rt', box); rt.textContent = base + '\n\n⏳ ' + L('يكتب المدرس التوصيات…', 'Tutor is writing recommendations…');
       try {
-        const r = await AI.text(`You are the personal English tutor of an Arabic-speaking learner (CEFR ${level()}, goal: ${S.goal}). Write his weekly report IN ARABIC (English examples allowed), with these headings: "ما تعلمته"، "الأخطاء المتكررة" (group them into patterns with the correct form)، "التحسن في كل مهارة"، "نقاط الضعف"، "توصيات الأسبوع القادم" (5 concrete actions inside this platform). Be specific, honest and encouraging, max 300 words. Plain text.
+        const r = await AI.text(`You are the personal English tutor of an Arabic-speaking learner (CEFR ${level()}, goal: ${S.goal}). Write his weekly report IN MODERN STANDARD ARABIC (الفصحى; English examples allowed), with these headings: "ما تعلمته"، "الأخطاء المتكررة" (group them into patterns with the correct form)، "التحسن في كل مهارة"، "نقاط الضعف"، "توصيات الأسبوع القادم" (5 concrete actions inside this platform). Be specific, honest and encouraging, max 300 words. Plain text.
 DATA: ${JSON.stringify({ week: { minutes: w.mins, activeDays: w.active, tasks: w.tasks, xp: w.xp }, skills: sk, grammar: grammarWeek, stats: S.stats, mistakes: w.mistakes.slice(0, 25).map(m => ({ src: m.src, wrong: m.wrong, right: m.right })) })}`, ({ text: t }) => { rt.textContent = base + '\n\n' + t; });
         text = base + '\n\n' + r; rt.textContent = text;
       } catch (e) { rt.textContent = base + '\n\n' + AI.errText(e); }
@@ -2604,16 +2605,16 @@ DATA: ${JSON.stringify({ week: { minutes: w.mins, activeDays: w.active, tasks: w
         <label>${L('سرعة النطق', 'Speech rate')}<select id="sr">${[0.7, 0.85, 0.95, 1, 1.15].map(r => `<option ${r === S.rate ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
         <label>🔁 ${L('وضع التكرار: عدد المرات', 'Repeat mode: times')}<select id="srepN">${[2, 3, 5, 10].map(x => `<option value="${x}" ${x === repCfg().n ? 'selected' : ''}>${x} ${L('مرات', 'times')}</option>`).join('')}</select></label>
         <label>🔁 ${L('وقفة الترديد بعد كل مرة', 'Pause to repeat')}<select id="srepG">${[[0.6, L('قصيرة', 'Short')], [1, L('عادية', 'Normal')], [1.6, L('طويلة', 'Long')]].map(([g, t]) => `<option value="${g}" ${g === repCfg().gap ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-        <label>🔁 ${L('وضع التكرار', 'Repeat mode')}<select id="srepOn"><option value="0" ${repCfg().on ? '' : 'selected'}>${L('مقفول', 'Off')}</option><option value="1" ${repCfg().on ? 'selected' : ''}>${L('شغال', 'On')}</option></select></label></div>
+        <label>🔁 ${L('وضع التكرار', 'Repeat mode')}<select id="srepOn"><option value="0" ${repCfg().on ? '' : 'selected'}>${L('متوقف', 'Off')}</option><option value="1" ${repCfg().on ? 'selected' : ''}>${L('مفعّل', 'On')}</option></select></label></div>
         <div class="row" style="margin-top:10px"><button class="btn sec sm" id="stest">🔊 ${L('جرّب الصوت', 'Test voice')}</button><span class="small muted">${TTS.ok ? TTS.voices.length + ' ' + L('صوت إنجليزي متاح على جهازك', 'English voices on this device') : L('النطق غير مدعوم', 'TTS unsupported')}</span></div></div>
       <div id="syncCard"></div>
       <div id="remCard"></div>
       <div class="card"><h2>☁️ ${L('الحفظ والخدمات', 'Saving & services')}</h2>
-        <table>${NATIVE && NATIVE.getAppVersion ? `<tr><td>${L('إصدار تطبيق أندرويد', 'Android app version')}</td><td class="en">${esc(NATIVE.getAppVersion())}</td></tr>` : ''}<tr><td>${L('نسخة المحتوى', 'Content version')}</td><td>${window.SS_BUILD ? '✅ ' + L('مباشرة من النت — بتتحدّث لوحدها', 'Live — updates automatically') + ' <span class="en small muted">(' + esc(String(window.SS_BUILD).replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d).*/, '$1-$2-$3 $4:$5')) + ')</span>' : location.protocol === 'file:' ? '⚠️ ' + L('نسخة قديمة جوه التطبيق — مش بتتحدّث. نزّل آخر إصدار من hvac7555-code.github.io/sitespeak', 'Old copy inside the app — install the latest version') : '🧪 ' + L('نسخة تجريبية', 'Development copy')}</td></tr>
-        <tr><td>${L('حفظ التقدم في السحابة (خاص بك)', 'Cloud progress (private)')}</td><td>${{ on: '✅ ' + L('مفعّل', 'On'), off: '⚠️ ' + L('غير متاح — الحفظ على هذا الجهاز فقط', 'Unavailable — this device only'), connecting: '⏳', slow: '⚠️ ' + L('بطيء — سيُعاد المحاولة', 'Slow'), signin: '🔗 ' + L('غير مربوط — اربط جهازك من بطاقة المزامنة بالأعلى', 'Not linked — use the sync card above') }[Store.cloud]}</td></tr>
-        <tr><td>${L('المزامنة بين الموبايل واللابتوب', 'Sync between phone & laptop')}</td><td>${Store.ref ? '✅ ' + L('مباشرة — التقدم يظهر على الجهاز الآخر خلال ثوانٍ', 'Live') : '⚠️ ' + L('اربط أجهزتك بكود المزامنة من البطاقة بالأعلى', 'Link your devices with a sync code (card above)')}</td></tr>
+        <table>${NATIVE && NATIVE.getAppVersion ? `<tr><td>${L('إصدار تطبيق أندرويد', 'Android app version')}</td><td class="en">${esc(NATIVE.getAppVersion())}</td></tr>` : ''}<tr><td>${L('نسخة المحتوى', 'Content version')}</td><td>${window.SS_BUILD ? '✅ ' + L('مباشرة من الإنترنت — تتحدّث تلقائياً', 'Live — updates automatically') + ' <span class="en small muted">(' + esc(String(window.SS_BUILD).replace(/^(\d{4})(\d\d)(\d\d)(\d\d)(\d\d).*/, '$1-$2-$3 $4:$5')) + ')</span>' : location.protocol === 'file:' ? '⚠️ ' + L('نسخة قديمة داخل التطبيق — لا تتحدّث. نزّل أحدث إصدار من hvac7555-code.github.io/sitespeak', 'Old copy inside the app — install the latest version') : '🧪 ' + L('نسخة تجريبية', 'Development copy')}</td></tr>
+        <tr><td>${L('حفظ التقدم في السحابة (خاص بك)', 'Cloud progress (private)')}</td><td>${{ on: '✅ ' + L('مفعّل', 'On'), off: '⚠️ ' + L('غير متاح — الحفظ على هذا الجهاز فقط', 'Unavailable — this device only'), connecting: '⏳', slow: '⚠️ ' + L('بطيء — ستُعاد المحاولة', 'Slow'), signin: '🔗 ' + L('غير مرتبط — اربط جهازك من بطاقة المزامنة أعلاه', 'Not linked — use the sync card above') }[Store.cloud]}</td></tr>
+        <tr><td>${L('المزامنة بين الموبايل واللابتوب', 'Sync between phone & laptop')}</td><td>${Store.ref ? '✅ ' + L('مباشرة — التقدم يظهر على الجهاز الآخر خلال ثوانٍ', 'Live') : '⚠️ ' + L('اربط أجهزتك برمز المزامنة من البطاقة أعلاه', 'Link your devices with a sync code (card above)')}</td></tr>
         <tr><td>${L('ملخص التقدم اليومي لـ Claude', 'Daily progress summary for Claude')}</td><td>${Store.sumRef ? '✅ ' + L('يُحدّث تلقائياً — اسأل Claude في أي محادثة عن تقدمك', 'Auto-updated — ask Claude about your progress') : '⚠️ ' + L('يعمل عند فتح المنصة من رابطها على Claude', 'Works when opened from the Claude link')}</td></tr>
-        <tr><td>${L('المدرس الذكي (Claude)', 'AI tutor (Claude)')}</td><td>${AI.ok() ? '✅ ' + L('مفعّل', 'On') : AI.soon() ? '⏳ ' + L('قريبًا', 'Coming soon') : AI.needsCode() ? '🔑 ' + L('اعمل كود مزامنة من البطاقة بالأعلى لتفعيله', 'Create a sync code above to turn it on') : '⚠️ ' + L('غير متاح', 'Unavailable')}</td></tr>
+        <tr><td>${L('المدرس الذكي (Claude)', 'AI tutor (Claude)')}</td><td>${AI.ok() ? '✅ ' + L('مفعّل', 'On') : AI.soon() ? '⏳ ' + L('قريباً', 'Coming soon') : AI.needsCode() ? '🔑 ' + L('أنشئ رمز مزامنة من البطاقة أعلاه لتفعيله', 'Create a sync code above to turn it on') : '⚠️ ' + L('غير متاح', 'Unavailable')}</td></tr>
         <tr><td>${L('تحويل النص لصوت', 'Text-to-speech')}</td><td>${TTS.ok ? '✅ ' + L('من المتصفح', 'Browser') : '❌'}</td></tr>
         <tr><td>${L('تحويل الصوت لنص', 'Speech-to-text')}</td><td>${NATIVE ? '✅ ' + L('ميكروفون تطبيق SiteSpeak', 'SiteSpeak app microphone') : STT.Rec && !STT.blocked ? '🟡 ' + L('قد يعمل حسب أذونات المتصفح', 'May work, depends on permissions') : '⚠️ ' + L('استخدم الإملاء الصوتي في لوحة المفاتيح', 'Use keyboard dictation')}</td></tr></table>
         <div class="row" style="margin-top:12px"><button class="btn sec sm" id="sexp">📋 ${L('انسخ نسخة احتياطية', 'Copy backup')}</button><button class="btn sec sm" id="simp">📥 ${L('استرجع من نسخة', 'Restore backup')}</button><button class="btn danger sm" id="sreset">🗑️ ${L('ابدأ من جديد', 'Reset all')}</button></div></div>`;
@@ -2713,7 +2714,7 @@ DATA: ${JSON.stringify({ week: { minutes: w.mins, activeDays: w.active, tasks: w
           <button class="btn fast-go" id="fGo">${doneToday ? '🔁 ' + L('جلسة إضافية', 'Extra sprint') : '▶️ ' + L('ابدأ جلسة اليوم', "Start today's sprint")} · ${sz.min} ${L('دقيقة', 'min')}</button>
           <select id="fSize" style="width:auto">${Object.entries(SIZES).map(([k, x]) => `<option value="${k}" ${k === f.size ? 'selected' : ''}>${L(x.ar, x.en)} — ${x.min} ${L('د', 'min')}</option>`).join('')}</select>
         </div>
-        ${doneToday ? `<div class="small" style="margin-top:8px">✅ ${L('أنهيت جلسة اليوم بنتيجة', "Today's sprint done:")} ${f.sprints[today()].score}% — ${L('تعال بكرة لتحافظ على السلسلة 🔥', 'come back tomorrow 🔥')}</div>` : ''}
+        ${doneToday ? `<div class="small" style="margin-top:8px">✅ ${L('أنهيت جلسة اليوم بنتيجة', "Today's sprint done:")} ${f.sprints[today()].score}% — ${L('عُد غداً لتحافظ على السلسلة 🔥', 'come back tomorrow 🔥')}</div>` : ''}
       </div>
       <div class="grid g4" style="margin-bottom:16px">
         <div class="stat"><div class="v">${sprintCount()}</div><div class="l">${L('جلسات مكتملة', 'Sprints done')}</div></div>
@@ -2728,7 +2729,7 @@ DATA: ${JSON.stringify({ week: { minutes: w.mins, activeDays: w.active, tasks: w
             <li><b>🧩 ${L('جمل جاهزة', 'Power chunks')}</b> — ${L('جمل كاملة تستخدمها في الشغل مباشرة + قالب تبدّل فيه الكلمات', 'whole work sentences + a reusable frame')}</li>
             <li><b>✍️ ${L('قاعدة واحدة', 'One pattern')}</b> — ${L('شرح قصير وتمارين فورية', 'short explanation + drills')}</li>
             <li><b>🎧 Shadowing</b> — ${L('اسمع وكرر بنفس الإيقاع', 'listen and repeat with the same rhythm')}</li>
-            <li><b>🔄 ${L('فكّر بالإنجليزي', 'Think in English')}</b> — ${L('تحوّل جمل عربية لإنجليزي بنفسك', 'produce English from Arabic')}</li>
+            <li><b>🔄 ${L('فكّر بالإنجليزي', 'Think in English')}</b> — ${L('تحوّل جملاً عربية إلى الإنجليزية بنفسك', 'produce English from Arabic')}</li>
             <li><b>🗣️ ${L('تكلّم', 'Speak')}</b> — ${L('تجاوب على أسئلة عن شغلك ويرجّع لك المدرس نسخة أفضل من كلامك', 'answer and get a better version of your own words')}</li>
           </ol>
           <p class="small muted">${L('السر في السرعة: التكرار اليومي القصير + الاسترجاع بدل القراءة + كلامك أنت يتحول لمادة مذاكرة.', 'Speed comes from short daily reps, active recall and studying your own words.')}</p></div>
@@ -2739,8 +2740,8 @@ DATA: ${JSON.stringify({ week: { minutes: w.mins, activeDays: w.active, tasks: w
       </div>
       <div class="card"><div class="row between"><h3>📌 ${L('جملي من الشغل', 'My work sentences')}</h3><span class="pill">${f.my.length}</span></div>
         <p class="small muted">${L('اكتب بالعربي أي جملة تحتاج تقولها في شغلك (اجتماع، موقع، إيميل). المدرس يحولها لإنجليزي طبيعي، وتدخل جلساتك القادمة أولاً — هكذا تتعلم بالضبط ما تحتاجه.', 'Write any sentence you need at work in Arabic; the tutor turns it into natural English and it enters your next sprints first.')}</p>
-        <textarea id="fMyIn" placeholder="${L('مثال: محتاج أعرف متى هيوصل الدكت للموقع؟ | المقاول ما التزمش بالبرنامج الزمني', 'e.g. I need to know when the duct will arrive')}"></textarea>
-        <div class="row" style="margin-top:8px"><button class="btn sm" id="fMyAdd" ${AI.ok() ? '' : 'disabled'}>✨ ${L('حوّلها لإنجليزي وأضفها', 'Convert & add')}</button>${AI.ok() ? '' : `<span class="small muted">${L('تحتاج الذكاء الاصطناعي — اعمل كود مزامنة من الإعدادات', 'Needs AI — open via the Claude link')}</span>`}</div>
+        <textarea id="fMyIn" placeholder="${L('مثال: أحتاج أن أعرف متى سيصل الدكت إلى الموقع؟ | المقاول لم يلتزم بالبرنامج الزمني', 'e.g. I need to know when the duct will arrive')}"></textarea>
+        <div class="row" style="margin-top:8px"><button class="btn sm" id="fMyAdd" ${AI.ok() ? '' : 'disabled'}>✨ ${L('حوّلها لإنجليزي وأضفها', 'Convert & add')}</button>${AI.ok() ? '' : `<span class="small muted">${L('تحتاج إلى الذكاء الاصطناعي — أنشئ رمز مزامنة من الإعدادات', 'Needs AI — open via the Claude link')}</span>`}</div>
         <div id="fMyList" style="margin-top:10px">${f.my.slice(0, 30).map(c => `<div class="fast-my"><div><div class="en"><b>${esc(c.en)}</b> ${say(c.en)}</div><div class="small muted">${esc(c.ar)}${c.hint ? ' · <span class="en">' + esc(c.hint) + '</span>' : ''}</div></div><button class="iconbtn" data-del="${esc(c.id)}" title="${L('حذف', 'Delete')}">✕</button></div>`).join('')}</div></div>`;
     $('#fGo', v).onclick = () => runSprint(v);
     $('#fSize', v).onchange = e => { fs().size = e.target.value; delete dayRec().fastNew; save(); route(); };
@@ -2951,7 +2952,7 @@ ${ans.map((a, k) => `${k + 1}. Arabic: ${a.c.ar}\n   Model: ${a.c.en}\n   Learne
         const evaluate = async () => {
           const got = answers.filter(x => x.a);
           if (!got.length) { box.innerHTML = `<div class="card"><div class="note">${L('لم تكتب إجابات. جرّب غداً أن تجاوب ولو بجملة واحدة — الكلام هو أسرع طريق للطلاقة.', 'No answers. Tomorrow try at least one sentence.')}</div><button class="btn" id="fN" style="margin-top:10px">${L('إنهاء الجلسة', 'Finish')}</button></div>`; $('#fN', box).onclick = next; return; }
-          if (!AI.ok()) { box.innerHTML = `<div class="card"><div class="note">${L('الذكاء الاصطناعي غير متاح لتقييم كلامك — اعمل كود مزامنة من الإعدادات لتفعيله.', 'AI unavailable here to review your answers.')}</div>${got.map(x => `<p class="en"><b>${esc(x.q)}</b><br>${esc(x.a)}</p>`).join('')}<button class="btn" id="fN">${L('إنهاء الجلسة', 'Finish')}</button></div>`; $('#fN', box).onclick = next; S.stats.conversations++; return; }
+          if (!AI.ok()) { box.innerHTML = `<div class="card"><div class="note">${L('الذكاء الاصطناعي غير متاح لتقييم كلامك — أنشئ رمز مزامنة من الإعدادات لتفعيله.', 'AI unavailable here to review your answers.')}</div>${got.map(x => `<p class="en"><b>${esc(x.q)}</b><br>${esc(x.a)}</p>`).join('')}<button class="btn" id="fN">${L('إنهاء الجلسة', 'Finish')}</button></div>`; $('#fN', box).onclick = next; S.stats.conversations++; return; }
           box.innerHTML = `<div class="card"><p>⏳ ${L('المدرس يحلل كلامك ويجهز نسخة أفضل…', 'Analysing your answers…')}</p></div>`;
           try {
             const r = await AI.json(`You are a supportive expert English coach for an Arabic-speaking mechanical/MEP engineer working in Riyadh. Current CEFR: ${level()}. He answered speaking questions (typed or dictated — do not judge pronunciation or punctuation from dictation).
@@ -3000,8 +3001,8 @@ ${got.map((x, k) => `Q${k + 1}: ${x.q}\nA${k + 1}: ${x.a}`).join('\n\n')}`);
           <div><div style="font-size:24px;font-weight:700">🔥 ${liveStreak()}</div><div class="small">${L('أيام متتالية', 'Streak')}</div></div>
           <div><div style="font-size:24px;font-weight:700">${min}</div><div class="small">${L('دقيقة', 'minutes')}</div></div>
         </div>
-        <p>${score >= 85 ? L('أداء قوي جداً — المرحلة القادمة ستكون أصعب قليلاً.', 'Strong — tomorrow gets a bit harder.') : score >= 60 ? L('جيد — الأخطاء ستعود لك في الاسترجاع حتى تثبت.', 'Good — mistakes come back in recall until they stick.') : L('عادي جداً في البداية — الاستمرار اليومي هو اللي يفرق.', 'Normal at the start — consistency wins.')}</p>
-        <p class="small">${L('بكرة', 'Tomorrow')}: ${due} ${L('جملة للاسترجاع + جمل جديدة', 'chunks to recall + new ones')}</p>
+        <p>${score >= 85 ? L('أداء قوي جداً — المرحلة القادمة ستكون أصعب قليلاً.', 'Strong — tomorrow gets a bit harder.') : score >= 60 ? L('جيد — الأخطاء ستعود لك في الاسترجاع حتى تثبت.', 'Good — mistakes come back in recall until they stick.') : L('هذا طبيعي جداً في البداية — الاستمرار اليومي هو ما يصنع الفرق.', 'Normal at the start — consistency wins.')}</p>
+        <p class="small">${L('غداً', 'Tomorrow')}: ${due} ${L('جملة للاسترجاع + جمل جديدة', 'chunks to recall + new ones')}</p>
         ${n % 7 === 0 ? `<div class="fast-level" style="text-align:start">🧪 <b>${L('نقطة تفتيش!', 'Checkpoint!')}</b> ${L('أكملت أسبوعاً. اختبر مستواك الآن لترى تقدمك.', 'A week done — test your level now.')} <button class="btn sm" data-go="levels">${L('اختبار المستوى', 'Level test')}</button></div>` : ''}
         <div class="row" style="justify-content:center;margin-top:14px"><button class="btn sec" data-go="fast">🚀 ${L('المسار السريع', 'Fast Track')}</button><button class="btn sec" data-go="home">🏠 ${L('الرئيسية', 'Home')}</button></div></div>`;
       window.scrollTo(0, 0);

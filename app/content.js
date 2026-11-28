@@ -20,7 +20,7 @@ window.CONTENT = (function () {
      type 'mc' = multiple choice, 'fill' = type the word            */
   const GRAMMAR = [
     { id: 'g-be', level: 'A1', title: 'Verb "to be": am / is / are', ar: 'فعل الكينونة',
-      explain: 'في العربية نقول "أنا مهندس" بدون فعل. في الإنجليزية لازم فعل الكينونة: I am – He/She/It is – You/We/They are. النفي بإضافة not، والسؤال بتقديم الفعل.',
+      explain: 'في العربية نقول "أنا مهندس" بدون فعل. في الإنجليزية يجب استخدام فعل الكينونة: I am – He/She/It is – You/We/They are. النفي بإضافة not، والسؤال بتقديم الفعل.',
       rules: ['I am (I\'m) an engineer.', 'She is (she\'s) at the site.', 'They are (they\'re) in the meeting.', 'Is the pump ready? — Yes, it is.', 'We are not (aren\'t) late.'],
       ex: [
         ['mc', 'I ___ a mechanical engineer.', ['am', 'is', 'are'], 0, 'مع I نستخدم am دائماً.'],

@@ -29,7 +29,7 @@ window.FAST = (function () {
     ['A1', 'The workers are on the third floor.', 'العمال في الدور الثالث.', 'X are on the + floor'],
     ['A1', 'Today is very busy for me.', 'اليوم مزدحم جداً بالنسبة لي.', 'Today is + adjective'],
     ['A1', 'My phone number is in the email.', 'رقم جوالي في الإيميل.', 'My X is in the…'],
-    ['A1', 'See you tomorrow at the site.', 'أشوفك بكرة في الموقع.', 'See you + time + place'],
+    ['A1', 'See you tomorrow at the site.', 'أراك غداً في الموقع.', 'See you + time + place'],
 
     /* ---------- A2: daily site communication ---------- */
     ['A2', 'I checked the duct installation yesterday.', 'فحصت تركيب الدكت أمس.', 'I + past verb + yesterday'],
