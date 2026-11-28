@@ -296,7 +296,27 @@
         || this.voices.find(v => v.lang.toLowerCase().replace('_', '-') === L)
         || this.voices.find(v => v.lang.toLowerCase().startsWith(L.slice(0, 2)));
     },
+    repTok: 0,
+    /* Repeat mode wrapper: plays short texts (up to ~220 characters) N times with a pause to repeat after it */
     speak(text, opt = {}) {
+      const t = String(text), R = repCfg();
+      const n = R.on && !opt.noRepeat && t.length <= 220 ? R.n : 1;
+      const tok = ++this.repTok;
+      if (n <= 1) { repBadge(0); return this.speakOnce(t, opt); }
+      let k = 0;
+      const pause = () => Math.round(Math.max(1200, t.split(/\s+/).length * 450 / (opt.rate || S.rate || 1)) * R.gap);
+      const one = () => {
+        if (tok !== this.repTok) return;
+        k++; repBadge(k, n);
+        this.speakOnce(t, Object.assign({}, opt, { onend: () => {
+          if (tok !== this.repTok) return;
+          if (k < n) setTimeout(one, pause());
+          else { repBadge(0); opt.onend && opt.onend(); }
+        } }));
+      };
+      one();
+    },
+    speakOnce(text, opt = {}) {
       if (NATIVE) {
         try {
           clearInterval(ttsPoll);
@@ -315,9 +335,19 @@
         speechSynthesis.speak(u);
       } catch (e) { toast('تعذر تشغيل الصوت.'); }
     },
-    stop() { clearInterval(ttsPoll); try { if (NATIVE) NATIVE.stop(); else speechSynthesis.cancel(); } catch (e) { } }
+    stop() { this.repTok++; repBadge(0); clearInterval(ttsPoll); try { if (NATIVE) NATIVE.stop(); else speechSynthesis.cancel(); } catch (e) { } }
   };
   // Android WebView has no speechSynthesis (the app speaks through NATIVE), so only hook it when it exists
+  const repCfg = () => { const r = S.rep || {}; return { on: !!r.on, n: r.n || 3, gap: r.gap || 1 }; };
+  function repBadge(k, n) {
+    let b = document.getElementById('repBadge');
+    if (!k) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement('div'); b.id = 'repBadge'; b.className = 'rep-badge';
+      b.onclick = () => TTS.stop(); document.body.appendChild(b);
+    }
+    b.innerHTML = `🔁 <b>${k}/${n}</b> <span>${L('كرّر وراه بصوت عالي', 'Say it after me')}</span> <span class="rep-stop">⏹</span>`;
+  }
   if ('speechSynthesis' in window) { TTS.load(); speechSynthesis.onvoiceschanged = () => TTS.load(); }
 
   const STT = {
@@ -494,6 +524,17 @@
     // inside the Android app: recolor the phone's status bar and navigation bar to match
     try { if (window.SiteSpeakNative && window.SiteSpeakNative.setTheme) window.SiteSpeakNative.setTheme(S.theme); } catch (e) { }
     $('#themeBtn').textContent = S.theme === 'dark' ? '☀️' : '🌙';
+    let rb = $('#repBtn');
+    if (!rb) {
+      rb = document.createElement('button'); rb.className = 'iconbtn'; rb.id = 'repBtn'; $('#langBtn').before(rb);
+      rb.onclick = () => {
+        S.rep = Object.assign({ n: 3, gap: 1 }, S.rep || {}); S.rep.on = !S.rep.on; save(); renderShell();
+        if (!S.rep.on) TTS.stop();
+        toast(S.rep.on ? '🔁 ' + L(`وضع التكرار شغال: أي جملة تسمعها هتتكرر ${S.rep.n} مرات مع وقفة علشان ترددها`, `Repeat mode on: each sentence plays ${S.rep.n} times with a pause to repeat`) : L('وضع التكرار اتقفل', 'Repeat mode off'));
+      };
+    }
+    rb.textContent = '🔁'; rb.classList.toggle('on', repCfg().on);
+    rb.title = L('وضع التكرار للحفظ', 'Repeat mode (memorise)');
     let h = `<div class="logo">${ICON_SVG(36)}<div><span class="en"><span style="color:var(--brand)">Site</span><span style="color:var(--warn)">Speak</span></span><div class="small muted" style="font-weight:500">${L('مدرسك الشخصي للإنجليزية', 'Your personal English tutor')}</div></div></div><nav class="nav">`;
     HUBS.forEach(hb => { h += `<a href="${hubHref(hb)}" data-hub="${hb.id}"><span class="ic">${hb.ic}</span><span>${L(hb.ar, hb.en)}</span></a>`; });
     $('#side').innerHTML = h + '</nav>';
@@ -643,7 +684,7 @@
         d.remove(); bubble('assistant', a, fix);
         msgs.push({ role: 'assistant', text: a, fix });
         if (fix && msgs.length > 1) { const last = msgs.filter(m => m.role === 'user').slice(-1)[0]; if (last) addMistake({ src: cfg.kind, wrong: last.text, right: fix, ar: '' }); }
-        if (S.autoSpeak) TTS.speak(a);
+        if (S.autoSpeak) TTS.speak(a, { noRepeat: true });
       } catch (e) { d.remove(); if (!(e && e.name === 'AbortError')) bubble('assistant', AI.errText(e)); }
       busy = false; $('#cSend', el).disabled = false;
     }
@@ -2474,7 +2515,10 @@ DATA: ${JSON.stringify({ week: { minutes: w.mins, activeDays: w.active, tasks: w
         <label>${L('المظهر', 'Theme')}<select id="st"><option value="light" ${S.theme === 'light' ? 'selected' : ''}>${L('فاتح', 'Light')}</option><option value="dark" ${S.theme === 'dark' ? 'selected' : ''}>${L('داكن', 'Dark')}</option></select></label>
         <label>${L('اللهجة', 'Accent')}<select id="sv">${['en-US', 'en-GB', 'en-AU', 'en-IN'].map(a => `<option ${a === S.voice ? 'selected' : ''}>${a}</option>`).join('')}</select></label>
         <label>${L('النطق بالحروف العربية', 'Arabic-script pronunciation')}<select id="spa"><option value="1" ${S.showPA !== false ? 'selected' : ''}>${L('إظهار', 'Show')}</option><option value="0" ${S.showPA === false ? 'selected' : ''}>${L('إخفاء', 'Hide')}</option></select></label>
-        <label>${L('سرعة النطق', 'Speech rate')}<select id="sr">${[0.7, 0.85, 0.95, 1, 1.15].map(r => `<option ${r === S.rate ? 'selected' : ''}>${r}</option>`).join('')}</select></label></div>
+        <label>${L('سرعة النطق', 'Speech rate')}<select id="sr">${[0.7, 0.85, 0.95, 1, 1.15].map(r => `<option ${r === S.rate ? 'selected' : ''}>${r}</option>`).join('')}</select></label>
+        <label>🔁 ${L('وضع التكرار: عدد المرات', 'Repeat mode: times')}<select id="srepN">${[2, 3, 5, 10].map(x => `<option value="${x}" ${x === repCfg().n ? 'selected' : ''}>${x} ${L('مرات', 'times')}</option>`).join('')}</select></label>
+        <label>🔁 ${L('وقفة الترديد بعد كل مرة', 'Pause to repeat')}<select id="srepG">${[[0.6, L('قصيرة', 'Short')], [1, L('عادية', 'Normal')], [1.6, L('طويلة', 'Long')]].map(([g, t]) => `<option value="${g}" ${g === repCfg().gap ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label>🔁 ${L('وضع التكرار', 'Repeat mode')}<select id="srepOn"><option value="0" ${repCfg().on ? '' : 'selected'}>${L('مقفول', 'Off')}</option><option value="1" ${repCfg().on ? 'selected' : ''}>${L('شغال', 'On')}</option></select></label></div>
         <div class="row" style="margin-top:10px"><button class="btn sec sm" id="stest">🔊 ${L('جرّب الصوت', 'Test voice')}</button><span class="small muted">${TTS.ok ? TTS.voices.length + ' ' + L('صوت إنجليزي متاح على جهازك', 'English voices on this device') : L('النطق غير مدعوم', 'TTS unsupported')}</span></div></div>
       <div id="syncCard"></div>
       <div id="remCard"></div>
@@ -2488,6 +2532,10 @@ DATA: ${JSON.stringify({ week: { minutes: w.mins, activeDays: w.active, tasks: w
         <tr><td>${L('تحويل الصوت لنص', 'Speech-to-text')}</td><td>${NATIVE ? '✅ ' + L('ميكروفون تطبيق SiteSpeak', 'SiteSpeak app microphone') : STT.Rec && !STT.blocked ? '🟡 ' + L('قد يعمل حسب أذونات المتصفح', 'May work, depends on permissions') : '⚠️ ' + L('استخدم الإملاء الصوتي في لوحة المفاتيح', 'Use keyboard dictation')}</td></tr></table>
         <div class="row" style="margin-top:12px"><button class="btn sec sm" id="sexp">📋 ${L('انسخ نسخة احتياطية', 'Copy backup')}</button><button class="btn sec sm" id="simp">📥 ${L('استرجع من نسخة', 'Restore backup')}</button><button class="btn danger sm" id="sreset">🗑️ ${L('ابدأ من جديد', 'Reset all')}</button></div></div>`;
     syncCard($('#syncCard', v)); remCard($('#remCard', v));
+    const setRep = (k, val) => { S.rep = Object.assign({ on: false, n: 3, gap: 1 }, S.rep || {}); S.rep[k] = val; save(); renderShell(); };
+    $('#srepN', v).onchange = e => setRep('n', parseInt(e.target.value, 10) || 3);
+    $('#srepG', v).onchange = e => setRep('gap', parseFloat(e.target.value) || 1);
+    $('#srepOn', v).onchange = e => setRep('on', e.target.value === '1');
     const bind = (id, k, f = x => x, re) => { $(id, v).onchange = e => { S[k] = f(e.target.value); save(); if (re) { renderShell(); route(); } else renderChips(); }; };
     $('#sn', v).oninput = e => { S.name = e.target.value; save(); };
     bind('#sg', 'goal', x => { delete dayRec().newWords; return x; }); bind('#sl', 'level', x => { delete dayRec().newWords; return x; }); bind('#sw', 'newPerDay', x => { delete dayRec().newWords; return +x; });

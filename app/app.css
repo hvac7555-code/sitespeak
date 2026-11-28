@@ -88,6 +88,11 @@ th{color:var(--muted);font-weight:600;font-size:13px}
 .hubtabs::-webkit-scrollbar{display:none}
 .hubtabs a{flex:0 0 auto;white-space:nowrap;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);text-decoration:none;font-size:14px;font-weight:500}
 .hubtabs a.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+/* repeat mode */
+.iconbtn.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.rep-badge{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));z-index:60;background:var(--brand);color:#fff;padding:9px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:15px;display:flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap}
+.rep-badge .rep-stop{background:rgba(255,255,255,.25);border-radius:999px;padding:0 8px}
+[data-theme=dark] .rep-badge,[data-theme=dark] .iconbtn.on{color:#06201d}
 [data-theme=dark] .hubtabs a.on{color:#06201d}
 .tab{padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:14px}
 .tab.on{background:var(--brand);color:#fff;border-color:var(--brand)}
