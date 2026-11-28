@@ -366,7 +366,7 @@
     ['listening', '🎧', 'الاستماع', 'Listening', 1], ['podcast', '🎙️', 'البودكاست', 'Podcast', 1], ['pron', '🗣️', 'النطق', 'Pronunciation', 1], ['reading', '📖', 'القراءة', 'Reading', 1], ['blocks', '📦', 'بلوكات الكلام', 'Speaking Blocks', 1], ['video', '🎬', 'التعلم من الفيديو', 'Learn from Video', 1], ['writing', '📝', 'الكتابة والترجمة', 'Writing', 1],
     ['business', '💼', 'الإنجليزية المهنية', 'Business English', 2], ['mep', '🔧', 'الإنجليزية الهندسية MEP', 'Engineering & MEP English', 2], ['site', '🦺', 'محاكي التواصل في الموقع', 'Site Communication', 2],
     ['emails', '📧', 'الإيميلات والتقارير', 'Professional Emails', 2], ['interview', '🤝', 'محاكي المقابلات', 'Interview Simulator', 2],
-    ['tests', '🧪', 'الاختبارات والتقييم', 'Tests & Assessments', 3], ['progress', '📈', 'تقدمي', 'My Progress', 3], ['settings', '⚙️', 'الإعدادات', 'Settings', 3], ['install', '📲', 'ثبّت التطبيق', 'Install app', 3]
+    ['tests', '🧪', 'الاختبارات والتقييم', 'Tests & Assessments', 3], ['progress', '📈', 'تقدمي', 'My Progress', 3], ['diary', '📼', 'يومياتي الصوتية', 'Voice diary', 3], ['settings', '⚙️', 'الإعدادات', 'Settings', 3], ['install', '📲', 'ثبّت التطبيق', 'Install app', 3]
   ];
   const GROUPS = [['التعلّم', 'Learning'], ['المهارات', 'Skills'], ['المسار المهني والهندسي', 'Professional'], ['المتابعة', 'Tracking']];
   const L = (ar, en) => S.ui === 'en' ? en : ar;
@@ -751,7 +751,7 @@ Include at most 6 mistakes and 4 better_phrases. Be honest but encouraging. Arab
       </div>
       <h3 style="margin:8px 0 10px">${L('تدريب سريع', 'Quick practice')}</h3>
       <div class="grid g4">
-        ${[['tutor', '🤖', 'محادثة مع المدرس', 'Talk to the tutor'], ['site', '🦺', 'محاكي الموقع', 'Site simulator'], ['interview', '🤝', 'مقابلة عمل', 'Job interview'], ['emails', '📧', 'إيميل احترافي', 'Pro email'], ['mep', '🔧', 'مصطلحات MEP', 'MEP terms'], ['grammar', '✍️', 'قواعد', 'Grammar'], ['listening', '🎧', 'استماع', 'Listening'], ['pron', '🗣️', 'نطق', 'Pronunciation'], ['podcast', '🎙️', 'بودكاست', 'Podcast']]
+        ${[['tutor', '🤖', 'محادثة مع المدرس', 'Talk to the tutor'], ['site', '🦺', 'محاكي الموقع', 'Site simulator'], ['interview', '🤝', 'مقابلة عمل', 'Job interview'], ['emails', '📧', 'إيميل احترافي', 'Pro email'], ['mep', '🔧', 'مصطلحات MEP', 'MEP terms'], ['grammar', '✍️', 'قواعد', 'Grammar'], ['listening', '🎧', 'استماع', 'Listening'], ['pron', '🗣️', 'نطق', 'Pronunciation'], ['podcast', '🎙️', 'بودكاست', 'Podcast'], ['diary', '📼', 'يومياتي الصوتية', 'Voice diary']]
         .map(t => `<button class="tile" data-go="${t[0]}"><div class="big">${t[1]}</div><b>${L(t[2], t[3])}</b></button>`).join('')}
       </div>`;
     const s = $('#skipA1', v); if (s) s.onclick = () => { S.level = 'A1'; save(); renderChips(); route(); };
@@ -1404,6 +1404,104 @@ Max 4 issues, short and practical.`);
     };
     paint();
   }
+  /* ---------- Voice diary: a short weekly recording, kept on this device ---------- */
+  const DIARY_PROMPTS = [
+    { en: 'Introduce yourself: your name, your job and the project you work on now.', ar: 'عرّف نفسك: اسمك، شغلك، والمشروع اللي شغال فيه دلوقتي.', help: ["My name is … and I'm a … engineer.", "Currently, I'm working on …", 'My main responsibility is …'] },
+    { en: 'What did you do on site this week? Describe two or three activities.', ar: 'عملت إيه في الموقع الأسبوع ده؟ اوصف نشاطين أو تلاتة.', help: ['This week, we finished …', 'We also started …', 'The next step is …'] },
+    { en: 'Explain a problem you had at work and how you solved it.', ar: 'اشرح مشكلة قابلتك في الشغل وحلّيتها إزاي.', help: ['The problem was that …', 'First, I checked …', 'In the end, we …'] },
+    { en: 'Describe a system you know well, for example chilled water or fire fighting.', ar: 'اوصف نظام انت عارفه كويس، زي المياه المبردة أو مكافحة الحريق.', help: ['The system consists of …', 'The water flows from … to …', 'The most important part is …'] },
+    { en: 'Give a short progress update, as if you were in a coordination meeting.', ar: 'ادّي تحديث قصير عن نسبة الإنجاز كأنك في اجتماع تنسيق.', help: ['Overall, we are … % complete.', 'We are on track / behind schedule because …', 'We need … by Thursday.'] },
+    { en: 'Explain one safety rule to a new worker on site.', ar: 'اشرح قاعدة سلامة واحدة لعامل جديد في الموقع.', help: ['Before you start, you must …', 'Never …', 'If you see …, tell your supervisor.'] },
+    { en: 'Talk about your goals for the next three months, at work and in English.', ar: 'اتكلم عن أهدافك للتلات شهور الجاية في الشغل وفي الإنجليزي.', help: ['In the next three months, I want to …', 'To do that, I will …', 'My biggest challenge is …'] },
+    { en: 'Answer an interview question: "Why should we hire you?"', ar: 'جاوب على سؤال مقابلة: "ليه نعيّنك؟"', help: ['I have … years of experience in …', 'For example, on my last project I …', 'I can bring …'] },
+  ];
+  const DIARY = {
+    db: null,
+    open() {
+      if (this.db) return Promise.resolve(this.db);
+      return new Promise((ok, no) => {
+        if (!window.indexedDB) { no(new Error('no-idb')); return; }
+        const r = indexedDB.open('sitespeak-diary', 1);
+        r.onupgradeneeded = () => r.result.createObjectStore('entries', { keyPath: 'id' });
+        r.onsuccess = () => { this.db = r.result; ok(this.db); };
+        r.onerror = () => no(r.error);
+      });
+    },
+    async tx(mode, fn) {
+      const db = await this.open();
+      return new Promise((ok, no) => { const t = db.transaction('entries', mode); const st = t.objectStore('entries'); const res = fn(st); t.oncomplete = () => ok(res && res.result); t.onerror = () => no(t.error); });
+    },
+    all() { return this.tx('readonly', st => st.getAll()).then(a => (a || []).sort((x, y) => y.id - x.id)); },
+    add(e) { return this.tx('readwrite', st => st.put(e)); },
+    del(id) { return this.tx('readwrite', st => st.delete(id)); },
+  };
+  const weekNo = () => Math.floor((Date.now() / 86400000 + 3) / 7);
+  const fmtSec = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+  let diaryRec = null;   // the recording in progress, if any
+  window.addEventListener('hashchange', () => { if (diaryRec) diaryRec.stop(true); });
+  views.diary = async v => {
+    const prompt = DIARY_PROMPTS[weekNo() % DIARY_PROMPTS.length];
+    let list = []; let storageOk = true;
+    try { list = await DIARY.all(); } catch (e) { storageOk = false; }
+    if (current !== 'diary') return;
+    const last = list[0], first = list[list.length - 1];
+    const days = last ? dayDiff(last.day, today()) : null;
+    v.innerHTML = `<div class="card"><h2>📼 ${L('يومياتي الصوتية', 'My voice diary')}</h2>
+        <p class="muted small">${L('سجّل دقيقة واحدة كل أسبوع وانت بتتكلم عن شغلك. بعد شهر اسمع أول تسجيل وآخر تسجيل… هتسمع الفرق بنفسك. التسجيلات بتتحفظ على الجهاز ده بس.', 'Record one minute a week about your work. After a month, compare your first and latest recordings. Recordings stay on this device only.')}</p>
+        ${last ? `<div class="small">${days === 0 ? '✅ ' + L('سجّلت النهارده', 'You recorded today') : days < 7 ? '✅ ' + L('آخر تسجيل من', 'Last recording') + ' ' + days + ' ' + L('يوم', 'days ago') : '⏰ ' + L('عدّى', 'It has been') + ' ' + days + ' ' + L('يوم من آخر تسجيل — سجّل النهارده', 'days — record today')}</div>` : ''}</div>
+      <div class="card"><h3>🎯 ${L('موضوع الأسبوع', "This week's topic")}</h3>
+        <p class="en" style="font-size:18px;font-weight:600;margin:6px 0">${esc(prompt.en)} ${say(prompt.en)}</p><p class="small muted" dir="rtl">${esc(prompt.ar)}</p>
+        <div class="small" style="margin:8px 0 4px">💡 ${L('جمل تساعدك تبدأ:', 'Starter phrases:')}</div>
+        <div>${prompt.help.map(h => `<div class="en small" style="padding:2px 0">• ${esc(h)}</div>`).join('')}</div>
+        <div class="row" style="margin-top:14px;align-items:center;gap:12px">
+          <button class="btn" id="dRec" ${storageOk ? '' : 'disabled'} style="min-width:150px">⏺️ ${L('ابدأ التسجيل', 'Start recording')}</button>
+          <b class="en" id="dTime" style="font-size:20px">0:00</b><span class="small muted">/ 1:30</span></div>
+        <div id="dMsg" class="small" style="margin-top:8px">${storageOk ? '' : '⚠️ ' + L('الجهاز ده مش بيسمح بحفظ التسجيلات.', 'This device cannot store recordings.')}</div></div>
+      ${list.length >= 2 ? `<div class="card"><h3>📈 ${L('اسمع الفرق', 'Hear the difference')}</h3><div class="grid g2">
+        <div><div class="small muted">${L('أول تسجيل', 'First recording')} · ${esc(first.day)}</div><audio controls preload="none" data-id="${first.id}" style="width:100%"></audio></div>
+        <div><div class="small muted">${L('آخر تسجيل', 'Latest recording')} · ${esc(last.day)}</div><audio controls preload="none" data-id="${last.id}" style="width:100%"></audio></div></div></div>` : ''}
+      <div class="card"><h3>🗂️ ${L('تسجيلاتي', 'My recordings')} (${list.length})</h3>
+        ${list.length ? list.map(e => `<div class="fixrow"><div class="row between" style="flex-wrap:nowrap"><span class="small"><b>${esc(e.day)}</b> · ${fmtSec(e.sec || 0)}</span><button class="btn ghost sm" data-del="${e.id}" title="${L('حذف', 'Delete')}">🗑️</button></div>
+          <div class="small en muted">${esc(e.prompt || '')}</div><audio controls preload="none" data-id="${e.id}" style="width:100%;margin-top:6px"></audio></div>`).join('') : `<p class="small muted">${L('لسه مفيش تسجيلات — ابدأ بأول واحد النهارده 💪', 'No recordings yet — make your first one today 💪')}</p>`}</div>`;
+    // attach audio sources
+    const urls = [];
+    $$('audio[data-id]', v).forEach(a => { const e = list.find(x => String(x.id) === a.dataset.id); if (e && e.blob) { const u = URL.createObjectURL(e.blob); urls.push(u); a.src = u; } });
+    $$('[data-del]', v).forEach(b => b.onclick = () => modal(L('حذف التسجيل', 'Delete recording'), `<p>${L('التسجيل ده هيتمسح نهائياً من الجهاز.', 'This recording will be deleted from this device.')}</p>`,
+      [[L('رجوع', 'Back'), null, 'sec'], [L('احذف', 'Delete'), async () => { await DIARY.del(Number(b.dataset.del)); route(); }, 'danger']]));
+    const btn = $('#dRec', v), tEl = $('#dTime', v), msg = $('#dMsg', v);
+    btn.onclick = async () => {
+      if (diaryRec) { diaryRec.stop(false); return; }
+      let stream;
+      try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch (e) {
+        msg.innerHTML = '⚠️ ' + L('مش قادر أوصل للميكروفون. اسمح للتطبيق باستخدام الميكروفون وبعدين اضغط تسجيل تاني.', 'Microphone not available. Allow microphone access, then try again.');
+        // inside the Android app: trigger the app's own microphone permission prompt
+        try { if (NATIVE && NATIVE.startListening) { NATIVE.startListening('en-US'); setTimeout(() => { try { NATIVE.stopListening(); } catch (x) { } }, 800); } } catch (x) { }
+        return;
+      }
+      const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'];
+      const mime = window.MediaRecorder ? types.find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '' : null;
+      if (mime === null) { stream.getTracks().forEach(t => t.stop()); msg.textContent = '⚠️ ' + L('الجهاز ده مش بيدعم التسجيل.', 'Recording is not supported here.'); return; }
+      const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined), chunks = [], t0 = Date.now();
+      let cancelled = false;
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = async () => {
+        clearInterval(tick); stream.getTracks().forEach(t => t.stop()); diaryRec = null;
+        if (cancelled) return;
+        const sec = Math.round((Date.now() - t0) / 1000);
+        if (sec < 3 || !chunks.length) { msg.textContent = L('التسجيل قصير جداً — حاول تاني.', 'Too short — try again.'); btn.innerHTML = '⏺️ ' + L('ابدأ التسجيل', 'Start recording'); return; }
+        const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' });
+        await DIARY.add({ id: Date.now(), day: today(), sec, prompt: prompt.en, blob });
+        if (!list.some(e => e.day === today())) addXP(15); else save();
+        toast('📼 ' + L('اتحفظ التسجيل', 'Recording saved'));
+        if (current === 'diary') route();
+      };
+      const tick = setInterval(() => { const s2 = (Date.now() - t0) / 1000; tEl.textContent = fmtSec(s2); if (s2 >= 90) diaryRec && diaryRec.stop(false); }, 250);
+      diaryRec = { stop(cancel) { cancelled = !!cancel; try { rec.state !== 'inactive' && rec.stop(); } catch (e) { } } };
+      rec.start(1000);
+      btn.innerHTML = '⏹️ ' + L('إيقاف وحفظ', 'Stop & save'); msg.textContent = '🔴 ' + L('بيسجّل… اتكلم بالإنجليزي عن الموضوع', 'Recording… speak in English about the topic');
+    };
+  };
   views.pron = v => {
     const tabs = [['pairs', '👂 ' + L('التمييز بين الأصوات', 'Minimal pairs')], ['shadow', '🔁 ' + L('تمارين Shadowing', 'Shadowing')], ['stress', '🎵 ' + L('النبر والإيقاع', 'Stress & rhythm')], ['hard', '🎯 ' + L('كلماتي الصعبة', 'My hard words') + (activeHard().length ? ' (' + activeHard().length + ')' : '')]];
     v.innerHTML = `<div class="note">ℹ️ ${L('صراحةً: المنصة لا تحلل الصوت لتقييم دقة النطق علمياً. تقيس قدرتك على تمييز الأصوات بالسمع، وإذا كان التعرف على الكلام متاحاً في متصفحك، تقارن ما فُهم من كلامك بالجملة المستهدفة.', 'Honest note: no acoustic pronunciation scoring; we test sound discrimination and, if speech recognition is available, compare what was recognised.')}</div>
