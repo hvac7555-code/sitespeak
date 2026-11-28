@@ -338,6 +338,15 @@
     stop() { this.repTok++; repBadge(0); clearInterval(ttsPoll); try { if (NATIVE) NATIVE.stop(); else speechSynthesis.cancel(); } catch (e) { } }
   };
   // Android WebView has no speechSynthesis (the app speaks through NATIVE), so only hook it when it exists
+  /* Keep the screen on while audio plays: the Android app (3.3+) or the browser Wake Lock API */
+  let wakeLock = null;
+  async function keepAwake(on) {
+    try { if (NATIVE && NATIVE.keepAwake) { NATIVE.keepAwake(!!on); return; } } catch (e) { }
+    try {
+      if (on && !wakeLock && navigator.wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); }
+      if (!on && wakeLock) { const w = wakeLock; wakeLock = null; await w.release(); }
+    } catch (e) { wakeLock = null; }
+  }
   const repCfg = () => { const r = S.rep || {}; return { on: !!r.on, n: r.n || 3, gap: r.gap || 1 }; };
   function repBadge(k, n) {
     let b = document.getElementById('repBadge');
@@ -1417,7 +1426,7 @@ Max 4 issues, short and practical.`);
   /* ---------- Podcast: original episodes, read line by line in two accents ---------- */
   const POD = {
     ep: null, i: 0, playing: false, token: 0, rate: 1, showAr: false, listenOnly: false,
-    stop() { this.playing = false; this.token++; TTS.stop(); },
+    stop() { this.playing = false; this.token++; TTS.stop(); keepAwake(false); },
   };
   window.addEventListener('hashchange', () => { if (POD.playing) POD.stop(); });
   const podData = () => window.PODCAST || { hosts: {}, episodes: [] };
@@ -1467,7 +1476,7 @@ Max 4 issues, short and practical.`);
       btn.innerHTML = POD.playing ? '⏸️ ' + L('إيقاف', 'Pause') : '▶️ ' + L('تشغيل', 'Play');
     };
     const finish = () => {
-      POD.playing = false; rec.done = true; rec.line = 0; addXP(rec.heard ? 2 : 10); rec.heard = true; save(); paint();
+      POD.playing = false; keepAwake(false); rec.done = true; rec.line = 0; addXP(rec.heard ? 2 : 10); rec.heard = true; save(); paint();
       toast('🎉 ' + L('خلصت الحلقة — جاوب على أسئلة الفهم', 'Episode finished — try the quiz'));
       $('#pdQuiz', v).scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
@@ -1481,11 +1490,11 @@ Max 4 issues, short and practical.`);
         POD.i++; setTimeout(() => { if (t === POD.token && POD.playing) playLine(); }, 450);
       } });
     };
-    const go = k => { const was = POD.playing; POD.stop(); POD.i = Math.max(0, Math.min(ep.lines.length - 1, k)); if (was) { POD.playing = true; playLine(); } else { rec.line = POD.i; save(); paint(); } };
-    btn.onclick = () => { if (POD.playing) { POD.stop(); paint(); } else { POD.playing = true; playLine(); } };
+    const go = k => { const was = POD.playing; POD.stop(); POD.i = Math.max(0, Math.min(ep.lines.length - 1, k)); if (was) { POD.playing = true; keepAwake(true); playLine(); } else { rec.line = POD.i; save(); paint(); } };
+    btn.onclick = () => { if (POD.playing) { POD.stop(); paint(); } else { POD.playing = true; keepAwake(true); playLine(); } };
     $('#pdPrev', v).onclick = () => go(POD.i - 1);
     $('#pdNext', v).onclick = () => go(POD.i + 1);
-    rows.forEach((r, k) => r.onclick = () => { POD.stop(); POD.i = k; POD.playing = true; playLine(); });
+    rows.forEach((r, k) => r.onclick = () => { POD.stop(); POD.i = k; POD.playing = true; keepAwake(true); playLine(); });
     $('#pdRate', v).onchange = e => { POD.rate = parseFloat(e.target.value) || 1; if (POD.playing) go(POD.i); };
     $('#pdAr', v).onchange = e => { POD.showAr = e.target.checked; paint(); };
     $('#pdHide', v).onchange = e => { POD.listenOnly = e.target.checked; paint(); };
@@ -1598,7 +1607,7 @@ Max 4 issues, short and practical.`);
   };
   /* ---------- Hands-free playlists ---------- */
   const DRV = { list: [], i: 0, playing: false, token: 0, src: '', shuffle: false, loop: true,
-    stop() { this.playing = false; this.token++; TTS.stop(); } };
+    stop() { this.playing = false; this.token++; TTS.stop(); keepAwake(false); } };
   window.addEventListener('hashchange', () => { if (DRV.playing) DRV.stop(); });
   function driveSources() {
     const src = [];
@@ -1634,7 +1643,7 @@ Max 4 issues, short and practical.`);
         <div class="row" style="justify-content:center;gap:10px">
           <button class="btn sec" id="dvPrev">⏮</button><button class="btn" id="dvPlay" style="min-width:130px">▶️ ${L('تشغيل', 'Play')}</button><button class="btn sec" id="dvNext">⏭</button>
         </div>
-        <p class="small muted" style="margin:12px 0 0">💡 ${L('خلّي الشاشة مفتوحة وانت بتسمع — لو الموبايل قفل الشاشة ممكن الصوت يقف.', 'Keep the screen on while listening — the audio may stop if the phone locks.')}</p></div>`;
+        <p class="small muted" style="margin:12px 0 0">💡 ${NATIVE && NATIVE.keepAwake ? L('الشاشة هتفضل منوّرة طول ما الاستماع شغال.', 'The screen stays on while playing.') : L('خلّي الشاشة مفتوحة وانت بتسمع — لو الموبايل قفل الشاشة ممكن الصوت يقف. (تطبيق 3.3 أو أحدث بيخلّيها منوّرة لوحده)', 'Keep the screen on while listening — the audio may stop if the phone locks.')}</p></div>`;
     let list = cur.items.slice();
     const order = () => { list = cur.items.slice(); if (S.drive.shuffle) list.sort(() => Math.random() - .5); };
     order(); DRV.src = cur.id; DRV.i = Math.min(S.drive.src === cur.id ? (S.drive.i || 0) : 0, list.length - 1);
@@ -1656,15 +1665,15 @@ Max 4 issues, short and practical.`);
         setTimeout(() => {
           if (t !== DRV.token || !DRV.playing) return;
           if (DRV.i >= list.length - 1) {
-            if (S.drive.loop === false) { DRV.playing = false; paint(); toast('✅ ' + L('خلصت القائمة', 'Playlist finished')); addXP(5); return; }
+            if (S.drive.loop === false) { DRV.playing = false; keepAwake(false); paint(); toast('✅ ' + L('خلصت القائمة', 'Playlist finished')); addXP(5); return; }
             DRV.i = 0; addXP(5);
           } else DRV.i++;
           play();
         }, repCfg().on ? 400 : pauseFor(it.en));
       } });
     };
-    const go = k => { const was = DRV.playing; DRV.stop(); DRV.i = (k + list.length) % list.length; DRV.playing = was; if (was) play(); else { paint(); remember(); } };
-    btn.onclick = () => { if (DRV.playing) { DRV.stop(); paint(); } else { DRV.playing = true; play(); } };
+    const go = k => { const was = DRV.playing; DRV.stop(); DRV.i = (k + list.length) % list.length; DRV.playing = was; if (was) { keepAwake(true); play(); } else { paint(); remember(); } };
+    btn.onclick = () => { if (DRV.playing) { DRV.stop(); paint(); } else { DRV.playing = true; keepAwake(true); play(); } };
     $('#dvPrev', v).onclick = () => go(DRV.i - 1);
     $('#dvNext', v).onclick = () => go(DRV.i + 1);
     $('#dvSrc', v).onchange = e => { S.drive.src = e.target.value; S.drive.i = 0; save(); route(); };
